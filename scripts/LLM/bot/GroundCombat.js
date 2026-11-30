@@ -354,7 +354,7 @@ export const GroundCombat = {
         if (!this.urgentThinkCallback) return;
         if (Main.currentTick - this.lastWatchdogUrgentTick < 700) return; // maks 1x per 35 detik
 
-        // PRIORITAS MUTLAK: jika tugas datang dari player (misal Bereake), sedang bersihkan musuh, atau sedang aktif menggali terowongan tambang -> DILARANG membatalkan!
+        // PRIORITAS MUTLAK: jika tugas datang dari player, sedang bersihkan musuh, atau sedang aktif menggali terowongan tambang -> DILARANG membatalkan!
         if (this.playerCommandActive || this.clearingThreatsActive || this.deepMiningActive || this.surfaceShaftAnchor) return;
 
         // Hormati juga mode khusus yang sedang berjalan
@@ -1550,7 +1550,7 @@ export const GroundCombat = {
                 }
                 for (const e of curDim.getEntities({ location: center, maxDistance: 3.6 })) {
                     if (!e?.isValid || e.id === this.bot?.id) continue;
-                    if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                    if (e.typeId === "minecraft:player") continue;
                     if (!HOSTILE_TYPES.has(e.typeId)) continue;
                     if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                     const dx = e.location.x - center.x, dz = e.location.z - center.z;
@@ -1933,8 +1933,6 @@ export const GroundCombat = {
                 const isRivalFaction = !!this.isEnemyEntity?.(e);
                 if (e.typeId === "minecraft:player") {
                     if (!isRivalFaction || this.isPlayerCreativeOrSpectator(e)) continue;
-                } else if (e.typeId === "gm1_sky:aip") {
-                    continue;
                 }
                 // Jangan pancing mob netral (Enderman, Zombified Piglin, Iron Golem, Wolf, dll.) kecuali mereka menyerang duluan!
                 if (!isRivalFaction && NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;

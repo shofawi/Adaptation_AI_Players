@@ -206,8 +206,6 @@ export const SkyRiderCombat = {
                 const isRival = !!this.isEnemyEntity?.(e);
                 if (e.typeId === "minecraft:player") {
                     if (!isRival || this.isPlayerCreativeOrSpectator(e)) continue;
-                } else if (e.typeId === "gm1_sky:aip") {
-                    continue;
                 }
                 if (!isRival && (e.hasTag?.(SKYRIDER_GHAST_TAG) || e.hasTag?.("ahmad_ally_drone"))) continue;
                 if (this.isEntityBlacklisted(e.id)) continue;
@@ -233,7 +231,7 @@ export const SkyRiderCombat = {
         try {
             for (const m of dim.getEntities({ location: centerLoc, maxDistance: radius })) {
                 if (!m?.isValid || m.id === this.bot.id) continue;
-                if (m.typeId === "minecraft:player" || m.typeId === "gm1_sky:aip") continue;
+                if (m.typeId === "minecraft:player") continue;
                 if (m.hasTag?.(SKYRIDER_GHAST_TAG) || m.hasTag?.("ahmad_ally_drone")) continue;
                 if (!this.isDynamicHostileEntity(m, true)) continue;
                 if (NEUTRAL_UNPROVOKED.has(m.typeId) && this.assistTarget?.id !== m.id) continue;
@@ -329,7 +327,7 @@ export const SkyRiderCombat = {
             try { dim.spawnParticle("minecraft:wind_explosion_emitter", { x: tLoc.x, y: tLoc.y + 0.4, z: tLoc.z }); } catch {}
             for (const m of dim.getEntities({ location: tLoc, maxDistance: 5.0 })) {
                 if (!m?.isValid || m.id === this.bot.id) continue;
-                if (m.typeId === "minecraft:player" || m.typeId === "gm1_sky:aip") continue;
+                if (m.typeId === "minecraft:player") continue;
                 if (m.hasTag?.(SKYRIDER_GHAST_TAG) || m.hasTag?.("ahmad_ally_drone")) continue;
                 if (!this.isDynamicHostileEntity(m, true)) continue;
                 try {

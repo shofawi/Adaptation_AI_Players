@@ -204,7 +204,7 @@ export const NightmareCombat = {
             const ents = pDim.getEntities({ location: pLoc, maxDistance: 34 });
             for (const e of ents) {
                 if (!e?.isValid || e.id === this.bot.id || e.id === player.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 const isBoss = e.typeId === "minecraft:warden" || e.typeId === "minecraft:wither";
                 if (!isBoss && !HOSTILE_TYPES.has(e.typeId)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
@@ -437,8 +437,6 @@ export const NightmareCombat = {
                 const isRival = !!this.isEnemyEntity?.(e);
                 if (e.typeId === "minecraft:player") {
                     if (!isRival || this.isPlayerCreativeOrSpectator(e)) continue;
-                } else if (e.typeId === "gm1_sky:aip") {
-                    continue;
                 }
                 const isBoss = this.isDynamicBossEntity(e);
                 if (!isRival && !isBoss && !this.isDynamicHostileEntity(e, true)) continue;

@@ -174,7 +174,7 @@ export const MountCombat = {
         try {
             for (const e of dim.getEntities({ location: centerLoc, maxDistance: radius })) {
                 if (!e?.isValid || e.id === this.bot?.id || e.id === this.cavalryHorse?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!this.isDynamicHostileEntity(e, true)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 count++;
@@ -702,7 +702,7 @@ export const MountCombat = {
             try { dim.spawnParticle("minecraft:critical_hit_emitter", { x: pos.x, y: pos.y + 1.2, z: pos.z }); } catch {}
             for (const e of dim.getEntities({ location: pos, maxDistance: 3.8 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!HOSTILE_TYPES.has(e.typeId) && e.typeId !== "minecraft:warden") continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 try { e.applyDamage(8, { cause: "magic", damagingEntity: this.bot }); } catch {}
@@ -722,7 +722,7 @@ export const MountCombat = {
             try { dim.spawnParticle("minecraft:critical_hit_emitter", { x: pos.x, y: pos.y + 0.5, z: pos.z }); } catch {}
             for (const e of dim.getEntities({ location: pos, maxDistance: 2.5 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!HOSTILE_TYPES.has(e.typeId)) continue;
                 try { e.applyDamage(6, { cause: "magic", damagingEntity: this.bot }); } catch {}
             }
@@ -750,7 +750,7 @@ export const MountCombat = {
             try { dim.spawnParticle("minecraft:basic_flame_particle", { x: bLoc.x, y: bLoc.y + 1.1, z: bLoc.z }); } catch {}
             for (const e of dim.getEntities({ location: { x: bLoc.x, y: bLoc.y + 0.9, z: bLoc.z }, maxDistance: 4.5 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!HOSTILE_TYPES.has(e.typeId) && e.typeId !== "minecraft:warden") continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 try { e.applyDamage(6, { cause: "entityAttack", damagingEntity: this.bot }); } catch {}
@@ -878,7 +878,7 @@ export const MountCombat = {
                 // Gelombang kejut Wind-Burst AoE radius 4.5m (0% friendly-fire player!)
                 for (const e of curDim.getEntities({ location: center, maxDistance: 4.5 })) {
                     if (!e?.isValid || e.id === this.bot?.id) continue;
-                    if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                    if (e.typeId === "minecraft:player") continue;
                     if (!HOSTILE_TYPES.has(e.typeId) && e.typeId !== "minecraft:warden") continue;
                     if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                     if (!target?.isValid || e.id !== target.id) {
@@ -1047,7 +1047,7 @@ export const MountCombat = {
                 }
                 for (const e of curDim.getEntities({ location: center, maxDistance: 4.5 })) {
                     if (!e?.isValid || e.id === this.bot?.id) continue;
-                    if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                    if (e.typeId === "minecraft:player") continue;
                     if (!HOSTILE_TYPES.has(e.typeId)) continue;
                     if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                     if (!target?.isValid || e.id !== target.id) {
@@ -2141,7 +2141,7 @@ export const MountCombat = {
             for (const e of nearby) {
                 if (!e?.isValid || e.id === this.bot?.id || e.id === this.cavalryHorse?.id) continue;
                 const allowWardenAggr = this.combatStance === "agresif" || this.combatStance === "nightmare";
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip" || (e.typeId === "minecraft:warden" && !allowWardenAggr) || e.typeId === "minecraft:wither") continue;
+                if (e.typeId === "minecraft:player" || (e.typeId === "minecraft:warden" && !allowWardenAggr) || e.typeId === "minecraft:wither") continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 if (!this.isDynamicHostileEntity(e, allowWardenAggr)) continue;
                 if (this.isEntityBlacklisted(e.id)) continue;

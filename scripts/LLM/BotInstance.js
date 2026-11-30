@@ -750,7 +750,7 @@ class BotInstance {
                 if (companionOwner && this.combatStance !== "peace"
                     && hitter?.isValid && hitter.id === companionOwner.id
                     && victim?.isValid && victim.id !== this.bot.id && victim.id !== companionOwner.id
-                    && victim.typeId !== "minecraft:player" && victim.typeId !== "gm1_sky:aip") {
+                    && victim.typeId !== "minecraft:player") {
                     this.guardPriorityThreat = victim;
                     this.guardPriorityUntilTick = Main.currentTick + 260;
                     this.failedEntities.delete(victim.id);
@@ -790,11 +790,11 @@ class BotInstance {
                         && hitBy.id !== this.bot.id && hitBy.name !== protectedName
                         && !this.isPlayerCreativeOrSpectator(hitBy)) {
                         this.terminatorTargetPlayerName = hitBy.name;
-                        this.notify("§c[NIGHTMARE] §f" + hitBy.name + " menyerang §a" + protP.name + "§f! Ahmad langsung membalas!");
+                        this.notify("§c[NIGHTMARE] §f" + hitBy.name + " menyerang §a" + protP.name + "§f! " + this.getBotName() + " langsung membalas!");
                         return;
                     }
 
-                    if (guardOwner && hitBy?.isValid && hitBy.id !== this.bot.id && hitBy.typeId !== "minecraft:player" && hitBy.typeId !== "gm1_sky:aip") {
+                    if (guardOwner && hitBy?.isValid && hitBy.id !== this.bot.id && hitBy.typeId !== "minecraft:player") {
                         this.learnHostileTypeIfAnomaly(hitBy);
                         this.guardPriorityThreat = hitBy;
                         this.guardPriorityUntilTick = Main.currentTick + 320;
@@ -838,7 +838,6 @@ class BotInstance {
                     }
                     return;
                 }
-                if (attacker.typeId === "gm1_sky:aip") return;
                 this.learnHostileTypeIfAnomaly(attacker);
 
                 // AKTIVASI MODE RAGE BERDASARKAN DAMAGE BESAR (sesuai 4 Mode: Peace=OFF, Steady=2x berat, Agresif/Nightmare=1x sedang!)
@@ -913,7 +912,7 @@ class BotInstance {
                             let bestD = 10.5;
                             for (const m of bDim.getEntities({ location: this.bot.location, maxDistance: 10.5 })) {
                                 if (!m?.isValid || m.id === this.bot.id || m.id === ev.deadEntity.id) continue;
-                                if (m.typeId === "minecraft:player" || m.typeId === "gm1_sky:aip") continue;
+                                if (m.typeId === "minecraft:player") continue;
                                 if (!this.isDynamicHostileEntity(m, true)) continue;
                                 if (NEUTRAL_UNPROVOKED.has(m.typeId)) continue;
                                 const dm = dist3(this.bot.location, m.location);
@@ -979,7 +978,7 @@ class BotInstance {
                         : (canRecover
                             ? " — setelah bangkit akan kembali ke X:" + Math.floor(dLoc.x) + " Y:" + Math.floor(dLoc.y) + " Z:" + Math.floor(dLoc.z) + " ambil barang!"
                             : (burned ? " (barang hangus di " + cause + ")" : " (lokasi terlalu berbahaya, batal balik)"));
-                    this.notify("§5[Ahmad] §7Kegelapan tak pernah mati... (" + cause + ")" + note);
+                    this.notify("§5[" + this.getBotName() + "] §7Bangkit kembali... (" + cause + ")" + note);
 
                     system.runTimeout(() => {
                         try {
@@ -1314,7 +1313,7 @@ class BotInstance {
         }
         try {
             if (botObj.name) {
-                overworld.runCommand('kick "' + String(botObj.name).replace(/"/g, "") + '"');
+                (globalThis.overworld || world.getDimension("overworld"))?.runCommand('kick "' + String(botObj.name).replace(/"/g, "") + '"');
                 return true;
             }
         } catch {}
@@ -1486,7 +1485,7 @@ class BotInstance {
             return true;
         } catch (err) {
             console.error("[RealBotManager] spawn error:", err);
-            player.sendMessage("§c[Ahmad] Gagal spawn SimulatedPlayer: " + (err?.message || err));
+            player.sendMessage("§c[" + this.getBotName() + "] Gagal spawn SimulatedPlayer: " + (err?.message || err));
             return false;
         }
     }
@@ -1496,7 +1495,7 @@ class BotInstance {
             const cleaned = this.cleanupOrphanSimulatedBots(null);
             if (cleaned > 0) {
                 world.setDynamicProperty(this.getAutosaveKey(), "");
-                player?.sendMessage("§a[Ahmad] §fMembersihkan §e" + cleaned + " §fbot orphan/duplikat yang nyangkut!");
+                player?.sendMessage("§a[" + this.getBotName() + "] §fMembersihkan §e" + cleaned + " §fbot duplikat yang nyangkut!");
                 return;
             }
             player?.sendMessage("§7[Ahmad] " + this.getBotName() + " sedang tidak aktif.");
@@ -1610,7 +1609,7 @@ class BotInstance {
         }
         if (action === "come") {
             this.teleportToPlayer(player);
-            if (announce) world.sendMessage("§5[Ahmad] §fTeleport ke dekat §a" + player.name + "§f!");
+            if (announce) world.sendMessage("§5[" + this.getBotName() + "] §fTeleport ke dekat §a" + player.name + "§f!");
             return true;
         }
         if (action === "drop_loot") {
@@ -1849,7 +1848,7 @@ class BotInstance {
         }));
         this.targetPlayer = player || this.targetPlayer;
         if (this.planQueue.length > 1) {
-            this.notify("§6[Rencana Ahmad] §e" + this.planQueue.map((s) => s.action).join(" → "));
+            this.notify("§6[Rencana " + this.getBotName() + "] §e" + this.planQueue.map((s) => s.action).join(" -> "));
         }
         this.advancePlan(false);
     }
@@ -1926,7 +1925,7 @@ class BotInstance {
                         this.advancePlan(true);
                         return;
                     } else {
-                        this.notify("§7[Ahmad] Diam 1 menit → kembali ke mode §2Survival Bebas");
+                        this.notify("§7[" + this.getBotName() + "] Diam 1 menit, kembali ke mode §2Survival Bebas");
                         this.setMode("free", this.targetPlayer, 0, "all", false, false);
                         return;
                     }
@@ -2340,7 +2339,7 @@ class BotInstance {
             for (const e of allEntities) {
                 if (!e?.isValid || e.id === this.bot.id) continue;
                 if (this.isEntityBlacklisted(e.id)) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip" || e.typeId === "minecraft:item") continue;
+                if (e.typeId === "minecraft:player" || e.typeId === "minecraft:item") continue;
                 if (Math.abs(e.location.y - bLoc.y) > 12) continue;
                 let match = false;
                 if (!filter || filter === "all" || filter === "semua") {
@@ -2484,9 +2483,19 @@ class BotInstance {
         }
     }
 
+    cancelCoopBreakingIfNeeded() {
+        if (!this.breakingLoc) return;
+        this.breakingLoc = null;
+        this.breakingTypeId = null;
+        try { this.bot?.stopBreakingBlock(); } catch {}
+    }
+
     tryCoopAssistWork(dim, bLoc, p) {
-        if (!p?.isValid) return false;
-        if (this.isAirCombatActive?.() || this.cavalryActive || this.travelGhastActive) return false;
+        if (!p?.isValid) { this.cancelCoopBreakingIfNeeded(); return false; }
+        if (this.isAirCombatActive?.() || this.cavalryActive || this.travelGhastActive) {
+            this.cancelCoopBreakingIfNeeded();
+            return false;
+        }
         const now = Main.currentTick;
         let hint = this.coopWorkHint;
         if (hint && (now > hint.untilTick || hint.dimId !== dim.id)) {
@@ -2506,10 +2515,13 @@ class BotInstance {
                 }
             } catch {}
         }
-        if (!hint) return false;
+        if (!hint) { this.cancelCoopBreakingIfNeeded(); return false; }
 
-        // Jaga jarak dari player: jangan pernah jauh-jauh dari lokasi player (> 15m)
-        if (dist3(bLoc, p.location) > 15.5) return false;
+        // Jaga jarak dari player: jangan pernah jauh-jauh dari lokasi player (> 15.5m)
+        if (dist3(bLoc, p.location) > 15.5) {
+            this.cancelCoopBreakingIfNeeded();
+            return false;
+        }
 
         const announceCoop = (label) => {
             if (!hint.passive && now - (this.lastCoopNotifyTick || 0) >= 500) {

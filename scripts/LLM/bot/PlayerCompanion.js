@@ -53,7 +53,7 @@ export const PlayerCompanion = {
         try {
             world.setDynamicProperty(HUD_SUBSCRIBERS_PROP, JSON.stringify([...this.hudSubscribers].slice(-12)));
         } catch {}
-        player.sendMessage("§b[Live HUD] §fMonitor ActionBar Ahmad: " + (nowOn ? "§a[ON]" : "§c[OFF]"));
+        player.sendMessage("§b[Live HUD] §fMonitor ActionBar " + this.getBotName() + ": " + (nowOn ? "§a[ON]" : "§c[OFF]"));
         return nowOn;
     },
 
@@ -87,7 +87,7 @@ export const PlayerCompanion = {
         if (!this.isOnline() || !attacker?.isValid || !victim?.isValid) return;
         if (this.combatStance === "peace") return;
         if (attacker.name === this.getBotName() || victim.id === this.bot.id) return;
-        if (victim.typeId === "minecraft:player" || victim.typeId === "gm1_sky:aip") return;
+        if (victim.typeId === "minecraft:player") return;
         if (victim.hasTag?.("ahmad_ally_drone") || victim.hasTag?.("ahmad_skyrider_ghast")
             || victim.hasTag?.("ahmad_destr_ghast") || victim.hasTag?.("ahmad_travel_ghast")) return;
 

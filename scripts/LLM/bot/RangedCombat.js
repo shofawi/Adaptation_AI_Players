@@ -354,7 +354,7 @@ export const RangedCombat = {
         try {
             for (const e of dim.getEntities({ location: bLoc, maxDistance: 26 })) {
                 if (!e?.isValid || e.id === this.bot?.id || e.id === this.cavalryHorse?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!this.isDynamicHostileEntity(e, true)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id && e.id !== primaryTarget?.id) continue;
                 if (e.typeId === "minecraft:wither") {
@@ -715,7 +715,7 @@ export const RangedCombat = {
                     const lineHits = [];
                     for (const e of dim.getEntities({ location: tLoc, maxDistance: 10.0 })) {
                         if (!e?.isValid || e.id === target.id || e.id === this.bot?.id) continue;
-                        if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                        if (e.typeId === "minecraft:player") continue;
                         if (!this.isDynamicHostileEntity(e, true)) continue;
                         if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                         const rx = e.location.x - bLoc.x, rz = e.location.z - bLoc.z;

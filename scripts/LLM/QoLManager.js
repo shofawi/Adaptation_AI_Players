@@ -3,6 +3,14 @@ import { system, WeatherType, world } from "@minecraft/server";
 import EnemyData from "Data/EnemyData";
 
 class QoLManager {
+    static getOverworld() {
+        try {
+            return globalThis.overworld || world.getDimension("overworld");
+        } catch {
+            return null;
+        }
+    }
+
     static init() {
         if (this.initialized) return;
         this.initialized = true;
@@ -10,7 +18,7 @@ class QoLManager {
 
         system.runTimeout(() => {
             try {
-                overworld.runCommand("gamerule playerssleepingpercentage 1");
+                this.getOverworld()?.runCommand("gamerule playerssleepingpercentage 1");
             } catch {}
         }, 40);
 
@@ -67,8 +75,8 @@ class QoLManager {
                     const t = world.getTimeOfDay();
                     if (t >= 12541 && t <= 23460) {
                         world.setTimeOfDay(0);
-                        try { overworld.setWeather(WeatherType.Clear); } catch {}
-                        world.sendMessage("§e[PAGI] §b" + sleeper.name + " §ftidur — pagi tiba!");
+                        try { this.getOverworld()?.setWeather(WeatherType.Clear); } catch {}
+                        world.sendMessage("§e[PAGI] §b" + sleeper.name + " §ftidur, pagi tiba!");
                     }
                 }, 60);
             } catch (err) {
@@ -96,8 +104,10 @@ class QoLManager {
         const y = Math.floor(loc.y);
         const z = Math.floor(loc.z);
         try {
-            try { overworld.runCommand("tickingarea remove ai_base"); } catch {}
-            overworld.runCommand("tickingarea add circle " + x + " " + y + " " + z + " 4 ai_base true");
+            const ow = this.getOverworld();
+            if (!ow) throw new Error("Overworld belum siap.");
+            try { ow.runCommand("tickingarea remove ai_base"); } catch {}
+            ow.runCommand("tickingarea add circle " + x + " " + y + " " + z + " 4 ai_base true");
             world.setDynamicProperty("ai_keepalive_base", JSON.stringify({ x, y, z }));
             world.sendMessage("§a[24/7 Mode] §fBase 24/7 aktif di §eX:" + x + " Y:" + y + " Z:" + z);
         } catch (err) {
@@ -106,7 +116,7 @@ class QoLManager {
     }
 
     static disableKeepAliveBase(player) {
-        try { overworld.runCommand("tickingarea remove ai_base"); } catch {}
+        try { this.getOverworld()?.runCommand("tickingarea remove ai_base"); } catch {}
         world.setDynamicProperty("ai_keepalive_base", "");
         world.sendMessage("§e[24/7 Mode] §fDimatikan.");
     }

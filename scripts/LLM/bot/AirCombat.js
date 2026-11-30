@@ -447,7 +447,7 @@ export const AirCombat = {
             const ents = dim.getEntities({ location: centerLoc, maxDistance: radius });
             for (const e of ents) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (e.typeId === "minecraft:warden") {
                     wardens++;
                     hostiles++;
@@ -473,7 +473,7 @@ export const AirCombat = {
             const ents = dim.getEntities({ location: pos, maxDistance: radius });
             for (const e of ents) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 const isWarden = e.typeId === "minecraft:warden";
                 const isWither = e.typeId === "minecraft:wither";
                 const isHostile = isWarden || (HOSTILE_TYPES.has(e.typeId) && (!NEUTRAL_UNPROVOKED.has(e.typeId) || e.id === this.assistTarget?.id));
@@ -514,7 +514,7 @@ export const AirCombat = {
             for (const e of ents) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
                 if (primaryTarget?.isValid && e.id === primaryTarget.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 const isWarden = e.typeId === "minecraft:warden";
                 const isHostile = isWarden || (HOSTILE_TYPES.has(e.typeId) && (!NEUTRAL_UNPROVOKED.has(e.typeId) || e.id === this.assistTarget?.id));
                 if (!isHostile) continue;
@@ -1400,7 +1400,7 @@ export const AirCombat = {
             for (const e of nearby) {
                 if (!e?.isValid || e.id === this.bot.id) continue;
                 const allowWardenAggr = this.combatStance === "agresif" || this.combatStance === "nightmare";
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip" || (e.typeId === "minecraft:warden" && !allowWardenAggr)) continue;
+                if (e.typeId === "minecraft:player" || (e.typeId === "minecraft:warden" && !allowWardenAggr)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 if (!this.isDynamicHostileEntity(e, allowWardenAggr)) continue;
                 if (this.isEntityBlacklisted(e.id)) continue;
@@ -2273,7 +2273,7 @@ export const AirCombat = {
                     this.scoutLegDist = legTarget + 240;
                 }
                 const specNow = this.getActiveStructureSpec ? this.getActiveStructureSpec() : { label: "Struktur" };
-                this.notify("§7[Struktur Udara] Ahmad belok ke arah §e" + this.getCompassLabel(this.scoutHeading) + " §7(sisi " + (this.scoutLegDist || legTarget) + "m) mencari " + specNow.label + " (X:" + Math.floor(gLoc.x) + " Z:" + Math.floor(gLoc.z) + ")");
+                this.notify("§7[Struktur Udara] " + this.getBotName() + " belok ke arah §e" + this.getCompassLabel(this.scoutHeading) + " §7(sisi " + (this.scoutLegDist || legTarget) + "m) mencari " + specNow.label + " (X:" + Math.floor(gLoc.x) + " Z:" + Math.floor(gLoc.z) + ")");
             }
             const nextX = gLoc.x + Math.cos(this.scoutHeading || 0) * 240;
             const nextZ = gLoc.z + Math.sin(this.scoutHeading || 0) * 240;

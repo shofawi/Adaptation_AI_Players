@@ -1,5 +1,4 @@
 import { BlockVolume, EnchantmentTypes, EquipmentSlot, ItemStack, system, TicksPerSecond, world } from "@minecraft/server";
-import EnemyData from "Data/EnemyData";
 import {
     FOOD_KEYWORDS,
     LOG_TYPES,
@@ -1144,7 +1143,7 @@ export const InventoryAndCrafting = {
         }
 
         if (total === 0) {
-            player?.sendMessage("§e[Ahmad] Tidak ada barang yang cocok di tas untuk diserahkan.");
+            player?.sendMessage("§e[" + this.getBotName() + "] Tidak ada barang yang cocok di tas untuk diserahkan.");
         } else {
             const list = [...dropped.entries()].slice(0, 6).map(([k, v]) => k + " x" + v).join(", ");
             const shortage = (Number.isFinite(spec.maxCount) && total < spec.maxCount)
@@ -1371,7 +1370,7 @@ export const InventoryAndCrafting = {
 
         if (q.includes("obor") || q.includes("torch") || q.includes("lentera") || q.includes("lantern")) {
             this.offhandPreference = "auto";
-            world.sendMessage("§e[Offhand] Bedrock tidak mendukung obor di offhand — Ahmad otomatis memasang obor di lantai gua/area gelap!");
+            world.sendMessage("§e[Offhand] Bedrock tidak mendukung obor di offhand, " + this.getBotName() + " otomatis memasang obor di lantai gua/area gelap!");
             return false;
         }
 

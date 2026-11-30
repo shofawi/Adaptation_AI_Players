@@ -1132,7 +1132,7 @@ export const MiningAndWork = {
         const dim = this.bot.dimension || overworld;
         const refLoc = (player?.isValid && dist3(player.location, this.bot.location) <= 18) ? player.location : this.bot.location;
         if (this.noBreakMode || this.isPosProtected(refLoc, dim?.id)) {
-            this.notify("§c[Zona Aman] Area ini dilindungi — Ahmad tidak boleh membangun/mengubah blok di dalam Zona Aman Rumah!");
+            this.notify("§c[Zona Aman] Area ini dilindungi, " + this.getBotName() + " tidak boleh membangun/mengubah blok di dalam Zona Aman Rumah!");
             return false;
         }
         const ox = Math.floor(refLoc.x) + 3;
@@ -1501,10 +1501,10 @@ export const MiningAndWork = {
             if (this.scoutTurnCount % 2 === 0) {
                 this.scoutLegDist = (this.scoutLegDist || 320) + 240;
             }
-            this.notify("§7[Struktur] Ahmad belok ke arah §e" + this.getCompassLabel(this.scoutHeading) + " §7mencari " + spec.label + " (X:" + Math.floor(bLoc.x) + " Z:" + Math.floor(bLoc.z) + ")");
+            this.notify("§7[Struktur] " + this.getBotName() + " belok ke arah §e" + this.getCompassLabel(this.scoutHeading) + " §7mencari " + spec.label + " (X:" + Math.floor(bLoc.x) + " Z:" + Math.floor(bLoc.z) + ")");
         } else if (Main.currentTick - this.scoutLastReportTick >= 400) {
             this.scoutLastReportTick = Main.currentTick;
-            this.notify("§7[Struktur] Ahmad menjelajah ke " + this.getCompassLabel(this.scoutHeading) + " mencari " + spec.label + " (X:" + Math.floor(bLoc.x) + " Z:" + Math.floor(bLoc.z) + ")");
+            this.notify("§7[Struktur] " + this.getBotName() + " menjelajah ke " + this.getCompassLabel(this.scoutHeading) + " mencari " + spec.label + " (X:" + Math.floor(bLoc.x) + " Z:" + Math.floor(bLoc.z) + ")");
         }
 
         const wpX = bLoc.x + Math.cos(this.scoutHeading) * (isUndergroundTarget ? 30 : 240);
@@ -1610,7 +1610,7 @@ export const MiningAndWork = {
 
         if (Main.currentTick - this.lastGotoReportTick >= 400) {
             this.lastGotoReportTick = Main.currentTick;
-            this.notify("§7[Navigasi] Ahmad menuju " + lbl + " (sisa ~" + Math.round(dist) + " blok, posisi X:" + Math.floor(bLoc.x) + " Z:" + Math.floor(bLoc.z) + ")");
+            this.notify("§7[Navigasi] " + this.getBotName() + " menuju " + lbl + " (sisa ~" + Math.round(dist) + " blok, posisi X:" + Math.floor(bLoc.x) + " Z:" + Math.floor(bLoc.z) + ")");
         }
 
         this.trySmartTravelToward(dim, bLoc, gx, gy, gz, lbl);
@@ -1796,7 +1796,7 @@ export const MiningAndWork = {
             this.lastActionLabel = "recover_walk(" + Math.round(horiz) + "m)";
             if (Main.currentTick - this.lastRecoverReportTick >= 400) {
                 this.lastRecoverReportTick = Main.currentTick;
-                this.notify("§7[Recovery] Ahmad menuju lokasi mati X:" + dLoc.x + " Z:" + dLoc.z + " (sisa ~" + Math.round(horiz) + " blok)");
+                this.notify("§7[Recovery] " + this.getBotName() + " menuju lokasi mati X:" + dLoc.x + " Z:" + dLoc.z + " (sisa ~" + Math.round(horiz) + " blok)");
             }
             this.trySmartTravelToward(dim, bLoc, dLoc.x, dLoc.y ?? 64, dLoc.z, "Loot Mati");
             return;

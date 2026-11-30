@@ -165,7 +165,7 @@ export const WaterCombat = {
         try {
             for (const e of dim.getEntities({ location: pos, maxDistance: 3.8 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!HOSTILE_TYPES.has(e.typeId) && e.typeId !== "minecraft:warden") continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 try { e.applyDamage(inSafe ? 10 : 7, { cause: "lightning", damagingEntity: this.bot || undefined }); } catch {
@@ -345,7 +345,7 @@ export const WaterCombat = {
             for (const e of dim.getEntities({ location: bLoc, maxDistance: 3.8 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
                 if (this.riptideHitSet.has(e.id)) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!this.isDynamicHostileEntity(e, true) && !AQUATIC_PRIORITY_HOSTILES.has(e.typeId)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 this.riptideHitSet.add(e.id);
@@ -374,7 +374,7 @@ export const WaterCombat = {
             const cands = [];
             for (const e of dim.getEntities({ location: originPos, maxDistance: 6.5 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!this.isDynamicHostileEntity(e, true) && !AQUATIC_PRIORITY_HOSTILES.has(e.typeId)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 cands.push({ e, d: dist3(originPos, e.location) });
@@ -415,7 +415,7 @@ export const WaterCombat = {
             try { dim.spawnParticle("minecraft:knockback_roar_particle", { x: bLoc.x, y: bLoc.y + 0.8, z: bLoc.z }); } catch {}
             for (const e of dim.getEntities({ location: bLoc, maxDistance: 5.5 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                if (e.typeId === "minecraft:player") continue;
                 if (!this.isDynamicHostileEntity(e, true) && !AQUATIC_PRIORITY_HOSTILES.has(e.typeId)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 try { e.applyDamage(5, { cause: "magic", damagingEntity: this.bot }); } catch {}
@@ -531,7 +531,7 @@ export const WaterCombat = {
                 }
                 for (const e of curDim.getEntities({ location: center, maxDistance: 4.5 })) {
                     if (!e?.isValid || e.id === this.bot?.id) continue;
-                    if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip") continue;
+                    if (e.typeId === "minecraft:player") continue;
                     if (!this.isDynamicHostileEntity(e, true) && !AQUATIC_PRIORITY_HOSTILES.has(e.typeId)) continue;
                     if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                     if (!target?.isValid || e.id !== target.id) {
@@ -561,7 +561,7 @@ export const WaterCombat = {
             for (const e of dim.getEntities({ location: bLoc, maxDistance: 8.5 })) {
                 if (!e?.isValid || e.id === this.bot?.id) continue;
                 if (this.riptideHitSet?.has(e.id)) continue;
-                if (e.typeId === "minecraft:player" || e.typeId === "gm1_sky:aip" || LOYALTY_DANGER_MOBS.has(e.typeId)) continue;
+                if (e.typeId === "minecraft:player" || LOYALTY_DANGER_MOBS.has(e.typeId)) continue;
                 if (!this.isDynamicHostileEntity(e, true) && !AQUATIC_PRIORITY_HOSTILES.has(e.typeId)) continue;
                 if (NEUTRAL_UNPROVOKED.has(e.typeId) && e.id !== this.assistTarget?.id) continue;
                 const d = dist3(bLoc, e.location);

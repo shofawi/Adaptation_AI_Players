@@ -1,7 +1,6 @@
 import { system, TicksPerSecond, world } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { ModalFormData } from "@minecraft/server-ui";
 import { STORAGE_KEYS } from "Config";
-import V3 from "Helpers/Vectors/V3";
 import AutonomousBrain from "LLM/AutonomousBrain";
 import { handleScriptEvent, tryHandleBangCommand } from "LLM/ChatCommandRouter";
 import { isOnlineTransportAvailable, parseOfflineIntent, requestProviderCompletion } from "LLM/LLMTransport";
@@ -338,14 +337,6 @@ class LLMBridge {
         }
     }
 
-    static getAllAIPs() {
-        return [];
-    }
-
-    static getAIPName(aip) {
-        return (aip?.nameTag || "AI Player").trim();
-    }
-
     static isAllKeyword(message) {
         return /\b(semua|semuanya|kalian|all|everyone)\b/i.test(message || "");
     }
@@ -380,32 +371,23 @@ class LLMBridge {
             this.askRealBot(player, cleanMsg, RealBotManager.getPrimaryBot());
             return;
         }
-        // 2. Menyebut Semua / Kalian / All
+        // 2. Menyebut Semua / Kalian / All / Bot -> kirim ke seluruh armada online atau bot terpilih
         if (/^(@?ai\b|bot\b|semua\b|kalian\b|woi\s+semua\b|halo\s+semua\b)/i.test(lower)) {
             if (this.isAllKeyword(lower)) {
-                this.askAllAIPs(player, cleanMsg);
+                this.askAllBots(player, cleanMsg);
             } else {
-                this.askAI(player, cleanMsg, null);
+                const chosen = RealBotManager.getBotForPlayer(player);
+                if (chosen?.isOnline()) this.askRealBot(player, cleanMsg, chosen);
+                else this.askAllBots(player, cleanMsg);
             }
             return;
         }
-        // 3. Menyebut nama spesifik AI Player yang aktif
-        const aips = this.getAllAIPs();
-        for (const aip of aips) {
-            const name = this.getAIPName(aip);
-            if (name.length >= 2 && lower.includes(name.toLowerCase())) {
-                this.askAI(player, cleanMsg, aip);
-                return;
-            }
-        }
-        // 4. Jika hanya ada 1 player asli online (main solo bersama bot), chat biasa apa pun langsung dibalas bot terpilih!
+        // 3. Jika hanya ada 1 player asli online (main solo bersama bot), chat biasa apa pun langsung dibalas bot terpilih!
         const realPlayers = world.getAllPlayers().filter((p) => p.isValid && !RealBotManager.isBotEntity(p) && !RealBotManager.isBotPlayerName(p.name));
         if (realPlayers.length <= 1) {
             const chosen = RealBotManager.getBotForPlayer(player);
             if (chosen?.isOnline()) {
                 this.askRealBot(player, cleanMsg, chosen);
-            } else if (aips.length > 0) {
-                this.askAI(player, cleanMsg, null);
             }
         }
     }
@@ -414,200 +396,37 @@ class LLMBridge {
         return /\b(ahmad|raja|kegelapan)\b/i.test(message || "");
     }
 
-    static getInventorySummary() { return "kosong"; }
-    static dropLoot() { return 0; }
-    static dropLootAll(player, filter = "all") {
-        if (RealBotManager.isOnline()) return RealBotManager.dropLoot(player, filter);
-        player?.sendMessage("§e[Loot] Belum ada bot aktif.");
-        return 0;
-    }
-
-    static openQuickAIPMenu(player, aip) {
-        if (!player?.isValid || !aip?.isValid) return;
-        const name = this.getAIPName(aip);
-        const bb = aip.getMobComponent("BigBrainComponent");
-        const state = bb?.root?.getLeafAddress?.() || "idle";
-        const hpComp = aip.getComponent("minecraft:health");
-        const hp = hpComp ? Math.round(hpComp.currentValue) : 40;
-        const inv = this.getInventorySummary(aip);
-
-        const form = new ActionFormData()
-            .title("AI: " + name)
-            .body("HP: " + hp + " | Aktivitas: " + state + "\nLLM: §b" + this.getActiveProviderLabel() + "§r\nTas: " + inv)
-            .button("§bChat dengan " + name + " (Groq + Gemini)")
-            .button("§e🎁 Ambil Hasil Kerja (Drop Loot)")
-            .button("§aIkut Aku & Co-op (Follow)")
-            .button("§6Tebang Kayu (Logging)")
-            .button("§7Mining (Pilih Ore)")
-            .button("§cBerburu Hewan (Hunt)")
-            .button("§dPulang ke Base (Home)")
-            .button("§2Survival Otomatis Bebas (Free)");
-
-        form.show(player).then((res) => {
-            if (res.canceled || res.selection === undefined) return;
-            if (!aip.isValid) return;
-            switch (res.selection) {
-                case 0: this.openChatForm(player, aip); break;
-                case 1: this.dropLoot(aip, player, "all", true); break;
-                case 2: this.executeAction(aip, "follow", player, 240, true); break;
-                case 3: this.executeAction(aip, "logging", player, 240, true); break;
-                case 4: this.openMiningSubMenu(player, aip); break;
-                case 5: this.executeAction(aip, "hunt", player, 240, true); break;
-                case 6: this.executeAction(aip, "home", player, 120, true); break;
-                case 7: this.executeAction(aip, "free", player, 0, true); break;
-            }
-        }).catch((err) => console.error("[LLMBridge] openQuickAIPMenu error:", err));
-    }
-
-    static openMiningSubMenu(player, aip) {
-        if (!player?.isValid || !aip?.isValid) return;
-        const ores = [
-            { label: "§7Mining Batu (Stone)", action: "mining_stone" },
-            { label: "§8Mining Coal", action: "mining_coal" },
-            { label: "§fMining Iron", action: "mining_iron" },
-            { label: "§6Mining Copper", action: "mining_copper" },
-            { label: "§eMining Gold", action: "mining_gold" },
-            { label: "§bMining Diamond", action: "mining_diamond" }
-        ];
-        const form = new ActionFormData().title("Mining: " + this.getAIPName(aip));
-        for (const o of ores) form.button(o.label);
-        form.show(player).then((res) => {
-            if (res.canceled || res.selection === undefined) return;
-            const chosen = ores[res.selection];
-            if (chosen && aip.isValid) this.executeAction(aip, chosen.action, player, 240, true);
-        }).catch((err) => console.error("[LLMBridge] openMiningSubMenu error:", err));
-    }
-
-    static findTargetAIP(player, message) {
-        const aips = this.getAllAIPs();
-        if (aips.length === 0) return null;
-
-        const lower = (message || "").toLowerCase();
-        const pLoc = V3.fromEntity(player, overworld);
-
-        for (const aip of aips) {
-            const name = this.getAIPName(aip);
-            if (name.length >= 2 && lower.includes(name.toLowerCase())) return aip;
-        }
-
-        let best = null;
-        let bestDist = Infinity;
-        for (const aip of aips) {
-            const d = pLoc.distance(V3.fromEntity(aip, overworld));
-            if (d < bestDist) { bestDist = d; best = aip; }
-        }
-        return best;
-    }
-
-    static executeAction() { return false; }
-
-    static summonAllOnlineAIPs(player) {
-        if (!player?.isValid) return 0;
-        if (RealBotManager.isOnline()) {
-            RealBotManager.teleportToPlayer(player);
-            world.sendMessage("§b[AAIP] §fMemanggil §e" + RealBotManager.getBotName() + " §fke dekat §a" + player.name + "!");
-            return 1;
-        }
-        player.sendMessage("§e[AAIP] Belum ada bot yang online.");
-        return 0;
-    }
-
-    static assignTeamRoles(player) {
-        if (!player?.isValid) return 0;
-        const aips = this.getAllAIPs();
-        if (aips.length === 0 && !RealBotManager.isOnline()) {
-            player.sendMessage("§e[AI] Belum ada AI Player aktif di sekitar.");
-            return 0;
-        }
-        const pLoc = V3.fromEntity(player, overworld);
-        aips.sort((a, b) => pLoc.distance(V3.fromEntity(a, overworld)) - pLoc.distance(V3.fromEntity(b, overworld)));
-
-        const roles = [
-            { action: "follow", label: "Bodyguard & Co-op" },
-            { action: "logging", label: "Penebang Kayu" },
-            { action: "mining_iron", label: "Penambang Iron/Coal" },
-            { action: "hunt", label: "Pemburu Makanan" },
-            { action: "mining_coal", label: "Penambang Coal" },
-            { action: "mining_stone", label: "Penambang Batu" }
-        ];
-
-        const summary = [];
-        if (RealBotManager.isOnline()) {
-            RealBotManager.setMode("follow", player, 300, "all", false);
-            summary.push("§5Ahmad§7=§eBodyguard Player Asli");
-        }
-        aips.forEach((aip, i) => {
-            const role = roles[i % roles.length];
-            this.executeAction(aip, role.action, player, 300, false, i);
-            summary.push("§b" + this.getAIPName(aip) + "§7=§e" + role.label);
-        });
-        world.sendMessage("§a[Tim AI] §fTugas dibagi: " + summary.join("§7, "));
-        return aips.length + (RealBotManager.isOnline() ? 1 : 0);
-    }
-
-    static executeActionAll(player, action, durationSeconds = 240, announce = true, itemFilter = "all") {
-        if (action === "come") return this.summonAllOnlineAIPs(player);
-        if (action === "drop_loot") return this.dropLootAll(player, itemFilter);
-
-        let count = 0;
-        if (RealBotManager.isOnline()) {
-            RealBotManager.setMode(action, player, durationSeconds, itemFilter, false, true);
-            count++;
-        }
-        const aips = this.getAllAIPs();
-        aips.forEach((aip, idx) => {
-            if (this.executeAction(aip, action, player, durationSeconds, false, idx, itemFilter)) count++;
-        });
-        if (count === 0) {
-            player?.sendMessage("§e[AI] Belum ada AI Player yang aktif.");
-            return 0;
-        }
-        if (announce) {
-            const label = ACTION_LABELS[action] || action;
-            world.sendMessage("§a[AI Mode] §bSemua AI (" + count + ") §f→ §e" + label);
-        }
-        return count;
-    }
-
-    static openChatForm(player, preselectedAip = null) {
+    static openChatForm(player, preselectedBotId = null) {
         if (!player?.isValid) return;
-        const aips = this.getAllAIPs();
         const onlineBots = RealBotManager.getOnlineBots();
-        if (aips.length === 0 && onlineBots.length === 0) {
-            player.sendMessage("§e[AI] Belum ada Bot AI yang aktif di overworld.");
+        if (onlineBots.length === 0) {
+            player.sendMessage("§e[AAIP] Belum ada bot yang aktif. Spawn bot dulu dari menu [BOTS].");
             return;
         }
 
-        const total = aips.length + onlineBots.length;
         const options = [
-            { kind: "ALL", label: "Semua Bot (" + total + ")" }
+            { kind: "ALL", label: "Semua Bot (" + onlineBots.length + ")" }
         ];
         for (const inst of onlineBots) {
-            options.push({ kind: "BOT", botInst: inst, label: "👑 " + inst.getBotName() + " (" + inst.botId + ")" });
-        }
-        for (const a of aips) {
-            options.push({ kind: "AIP", entity: a, label: this.getAIPName(a) });
+            options.push({ kind: "BOT", botInst: inst, label: inst.getBotName() + " (" + inst.botId + ")" });
         }
 
         let defaultIdx = Math.min(1, options.length - 1);
-        if (preselectedAip === "ALL") {
+        if (preselectedBotId === "ALL") {
             defaultIdx = 0;
-        } else if (typeof preselectedAip === "string" && preselectedAip.startsWith("bot_")) {
-            const idx = options.findIndex((o) => o.kind === "BOT" && o.botInst?.botId === preselectedAip);
+        } else if (typeof preselectedBotId === "string" && preselectedBotId.startsWith("bot_")) {
+            const idx = options.findIndex((o) => o.kind === "BOT" && o.botInst?.botId === preselectedBotId);
             if (idx >= 0) defaultIdx = idx;
-        } else if (preselectedAip === "REAL_BOT") {
+        } else {
             const selBot = RealBotManager.getBotForPlayer(player);
             const idx = options.findIndex((o) => o.kind === "BOT" && o.botInst?.botId === selBot?.botId);
-            if (idx >= 0) defaultIdx = idx;
-        } else if (preselectedAip && preselectedAip.isValid) {
-            const idx = options.findIndex((o) => o.kind === "AIP" && o.entity.id === preselectedAip.id);
             if (idx >= 0) defaultIdx = idx;
         }
 
         const form = new ModalFormData()
             .title("Chat AI (" + this.getActiveProviderLabel() + ")")
             .dropdown("Target Bot", options.map((o) => o.label), { defaultValueIndex: defaultIdx })
-            .textField("Pesan / Perintah", "Contoh: cari raw iron 16, ikut aku, serang, AFK di sini");
+            .textField("Pesan / Perintah", "Contoh: ikut aku, kawal aku, mining diamond, cari obsidian");
 
         form.show(player).then((res) => {
             if (res.canceled || !res.formValues) return;
@@ -615,11 +434,9 @@ class LLMBridge {
             const msg = String(res.formValues[1] || "").trim();
             if (!msg || !chosen) return;
             if (chosen.kind === "ALL") {
-                for (const inst of onlineBots) this.askRealBot(player, msg, inst);
+                this.askAllBots(player, msg);
             } else if (chosen.kind === "BOT" && chosen.botInst) {
                 this.askRealBot(player, msg, chosen.botInst);
-            } else if (chosen.kind === "AIP") {
-                this.askAI(player, msg, chosen.entity);
             }
         }).catch((err) => console.error("[LLMBridge] openChatForm error:", err));
     }
@@ -959,39 +776,33 @@ class LLMBridge {
         }
     }
 
-    static async askAllAIPs(player, message) {
+    static async askAllBots(player, message) {
         if (!player?.isValid) return;
         const cleanMsg = (message || "").trim();
         if (!cleanMsg) return;
 
-        const aips = this.getAllAIPs();
-        const hasReal = RealBotManager.isOnline();
-        const total = aips.length + (hasReal ? 1 : 0);
-        if (total === 0) {
-            player.sendMessage("§e[AI] Tidak ada AI Player yang aktif di overworld.");
+        const onlineBots = RealBotManager.getOnlineBots();
+        if (onlineBots.length === 0) {
+            player.sendMessage("§e[AAIP] Belum ada bot yang online.");
             return;
         }
         if (this.busyEntities.has("ALL")) {
-            player.sendMessage("§7[Semua AI sedang berpikir, tunggu sebentar...]");
+            player.sendMessage("§7[Semua bot sedang memproses perintah, tunggu sebentar...]");
             return;
         }
         this.busyEntities.add("ALL");
 
-        world.sendMessage("§7[" + player.name + " → Semua AI (" + total + ")] §f" + cleanMsg);
-
         try {
-            const rosterParts = aips.map((e) => this.getAIPName(e) + " (tas: " + this.getInventorySummary(e) + ")");
-            if (hasReal) rosterParts.unshift(RealBotManager.getBotName() + " (tas: " + RealBotManager.getInventorySummary() + ")");
-            const past = this.loadMemory("all_team");
-            const systemPrompt = this.buildSystemPrompt(
-                "tim AI Player",
-                "Total AI aktif: " + total + ". Daftar & isi tas: " + rosterParts.join("; ") + "."
-            );
-            const parsed = await this.callGroq(systemPrompt, past, player.name + ": " + cleanMsg);
-
-            past.push({ role: "user", content: player.name + ": " + cleanMsg });
-            past.push({ role: "assistant", content: parsed.reply || "Siap!" });
-            this.saveMemory("all_team", past);
+            const parsed = isOnlineTransportAvailable()
+                ? await this.callGroq(
+                    this.buildSystemPrompt(
+                        "armada bot AAIP (" + onlineBots.length + " bot)",
+                        "Bot online: " + onlineBots.map((b) => b.getBotName()).join(", ") + "."
+                    ),
+                    this.loadMemory("all_team"),
+                    player.name + ": " + cleanMsg
+                )
+                : { ...parseOfflineIntent(cleanMsg, "Semua Bot"), plan: [], intent: "command", offline: true };
 
             system.run(() => {
                 if (parsed.intent === "question" || this.isPureQuestion(cleanMsg)) {
@@ -1000,107 +811,25 @@ class LLMBridge {
                 }
                 const hasPlan = parsed.plan && parsed.plan.length > 0;
                 const tag = hasPlan
-                    ? " §6[" + parsed.plan.map((s) => s.action).join(" → ") + "]"
+                    ? " §6[" + parsed.plan.map((s) => s.action).join(" -> ") + "]"
                     : (parsed.action !== "chat" ? " §a[" + parsed.action + "]" : "");
                 if (parsed.reply) {
-                    world.sendMessage("§b<Semua AI (" + total + ")>§r " + parsed.reply + tag);
+                    world.sendMessage("§b<Semua Bot (" + onlineBots.length + ")>§r " + parsed.reply + tag);
                 }
-                if (hasPlan) {
-                    if (RealBotManager.isOnline()) RealBotManager.setPlan(parsed.plan, player, true);
-                    for (const e of this.getAllAIPs()) {
-                        const bb = e.getMobComponent("BigBrainComponent");
-                        // Legacy gm1_sky:aip removed in standalone AAIP
+                for (const inst of onlineBots) {
+                    if (!inst.isOnline()) continue;
+                    if (parsed.stance && typeof inst.setCombatStance === "function") {
+                        inst.setCombatStance(parsed.stance, player);
                     }
-                } else if (parsed.action !== "chat") {
-                    this.executeActionAll(player, parsed.action, parsed.duration, false, parsed.item);
+                    if (hasPlan) inst.setPlan(parsed.plan, player, true);
+                    else if (parsed.action === "come") inst.teleportToPlayer(player);
+                    else if (parsed.action !== "chat") inst.setMode(parsed.action, player, parsed.duration || 240, parsed.item || "all", false, true);
                 }
             });
         } catch (err) {
-            console.error("[LLMBridge] askAllAIPs error:", err);
-            system.run(() => {
-                if (player.isValid) player.sendMessage("§c[AI] Semua API LLM gagal merespons sementara.");
-            });
+            console.error("[LLMBridge] askAllBots error:", err);
         } finally {
             system.runTimeout(() => this.busyEntities.delete("ALL"), 20);
-        }
-    }
-
-    static async askAI(player, message, specificAip = null) {
-        if (!player?.isValid) return;
-        const cleanMsg = (message || "").trim();
-        if (!cleanMsg) return;
-
-        if (specificAip === "ALL" || (!specificAip && this.isAllKeyword(cleanMsg))) {
-            return this.askAllAIPs(player, cleanMsg);
-        }
-        if (specificAip === "REAL_BOT" || (!specificAip && RealBotManager.isOnline() && this.isRealBotKeyword(cleanMsg))) {
-            return this.askRealBot(player, cleanMsg);
-        }
-
-        const aip = (specificAip && specificAip.isValid) ? specificAip : this.findTargetAIP(player, cleanMsg);
-        if (!aip) {
-            if (RealBotManager.isOnline()) return this.askRealBot(player, cleanMsg);
-            player.sendMessage("§e[AI] Tidak ada AI Player yang aktif di sekitar overworld.");
-            return;
-        }
-
-        const aipName = this.getAIPName(aip);
-        if (this.busyEntities.has(aip.id)) {
-            player.sendMessage("§7[" + aipName + " sedang berpikir, tunggu sebentar...]");
-            return;
-        }
-        this.busyEntities.add(aip.id);
-
-        world.sendMessage("§7[" + player.name + " → " + aipName + "] §f" + cleanMsg);
-
-        try {
-            const bigBrain = aip.getMobComponent("BigBrainComponent");
-            const currentState = bigBrain?.root?.getLeafAddress?.() || "idle";
-            const pLoc = V3.fromEntity(player, overworld);
-            const aLoc = V3.fromEntity(aip, overworld);
-            const dist = Math.round(pLoc.distance(aLoc));
-            const hpComp = aip.getComponent("minecraft:health");
-            const hp = hpComp ? Math.round(hpComp.currentValue) : 40;
-            const inv = this.getInventorySummary(aip);
-
-            const past = this.loadMemory("aip_" + aipName);
-            const systemPrompt = this.buildSystemPrompt(
-                "pemain AI Minecraft bernama " + aipName,
-                "Status aslimu sekarang: HP=" + hp + "/40, lokasi=X:" + Math.floor(aLoc.x) + " Y:" + Math.floor(aLoc.y) + " Z:" + Math.floor(aLoc.z) +
-                ", jarak ke " + player.name + "=" + dist + " blok, aktivitas=" + currentState + ", isi tas=" + inv + "."
-            );
-            const parsed = await this.callGroq(systemPrompt, past, player.name + ": " + cleanMsg);
-
-            past.push({ role: "user", content: player.name + ": " + cleanMsg });
-            past.push({ role: "assistant", content: parsed.reply || "Oke!" });
-            this.saveMemory("aip_" + aipName, past);
-
-            system.run(() => {
-                if (!aip.isValid) return;
-                if (parsed.intent === "question" || this.isPureQuestion(cleanMsg)) {
-                    parsed.action = "chat";
-                    parsed.plan = [];
-                }
-                const hasPlan = parsed.plan && parsed.plan.length > 0;
-                const tag = hasPlan
-                    ? " §6[" + parsed.plan.map((s) => s.action).join(" → ") + "]"
-                    : (parsed.action !== "chat" ? " §a[" + parsed.action + "]" : "");
-                if (parsed.reply) {
-                    world.sendMessage("§b<" + aipName + ">§r " + parsed.reply + tag);
-                }
-                if (hasPlan) {
-                    // Legacy gm1_sky:aip removed in standalone AAIP
-                } else if (parsed.action !== "chat") {
-                    this.executeAction(aip, parsed.action, player, parsed.duration, false, 0, parsed.item);
-                }
-            });
-        } catch (err) {
-            console.error("[LLMBridge] askAI error:", err);
-            system.run(() => {
-                if (player.isValid) player.sendMessage("§c[AI] Semua API LLM gagal merespons sementara.");
-            });
-        } finally {
-            system.runTimeout(() => this.busyEntities.delete(aip.id), 20);
         }
     }
 }

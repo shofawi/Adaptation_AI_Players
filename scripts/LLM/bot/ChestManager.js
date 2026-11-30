@@ -193,9 +193,9 @@ export const ChestManager = {
             try { this.bot?.stopBreakingBlock(); } catch {}
             this.breakingLoc = null;
             this.escapeBreakingLoc = null;
-            world.sendMessage("§6[Mode Pengurus Chest] §aAKTIF§f — Ahmad dilarang menghancurkan/menaruh blok di mana pun (hanya kelola chest, furnace, pintu & jaga keamanan)!");
+            world.sendMessage("§6[Mode Pengurus Chest] §aAKTIF§f, " + this.getBotName() + " dilarang menghancurkan/menaruh blok di mana pun (hanya kelola chest, furnace, pintu & jaga keamanan)!");
         } else {
-            world.sendMessage("§6[Mode Pengurus Chest] §cNONAKTIF§f — Ahmad boleh menambang & menebang lagi di luar Zona Aman Rumah.");
+            world.sendMessage("§6[Mode Pengurus Chest] §cNONAKTIF§f, " + this.getBotName() + " boleh menambang & menebang lagi di luar Zona Aman Rumah.");
         }
         return true;
     },
@@ -837,7 +837,7 @@ export const ChestManager = {
                 const list = [...takenMap.entries()].slice(0, 6).map(([k, v]) => k + " x" + v).join(", ");
                 this.notify("§a[Fetch Chest] §5" + this.getBotName() + " §fmengambil §e" + list + " §fdari chest!");
             } else {
-                this.notify("§e[Fetch Chest] Tidak ada barang yang cocok di chest (atau tas Ahmad penuh).");
+                this.notify("§e[Fetch Chest] Tidak ada barang yang cocok di chest (atau tas " + this.getBotName() + " penuh).");
             }
         } catch (err) {
             console.warn("[RealBotManager] fetchChest warn:", err?.message || err);

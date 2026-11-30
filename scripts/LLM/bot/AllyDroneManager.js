@@ -212,8 +212,6 @@ export const AllyDroneManager = {
                 const isRival = !!this.isEnemyEntity?.(m);
                 if (m.typeId === "minecraft:player") {
                     if (!isRival || this.isPlayerCreativeOrSpectator(m)) continue;
-                } else if (m.typeId === "gm1_sky:aip") {
-                    continue;
                 }
                 if (!isRival && (m.hasTag?.(ALLY_DRONE_TAG) || m.hasTag?.("ahmad_skyrider_ghast") || m.hasTag?.("ahmad_destr_ghast") || m.hasTag?.("ahmad_travel_ghast"))) continue;
                 if (!isRival && !this.isDynamicHostileEntity(m, true)) continue;
