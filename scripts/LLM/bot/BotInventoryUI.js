@@ -13,6 +13,7 @@ import { tr } from "LLM/bot/Lang";
 import WarManager from "LLM/WarManager";
 
 const CHEST_UI_FLAG = "§a§a§i§p§5§4§r";
+const AAIP_MENU_FLAG = "§a§a§i§p§m§n§r";
 
 const ARMOR_SLOTS = [
     { gridIdx: 0, slot: EquipmentSlot.Head, label: "Helmet", emptyIcon: "textures/ui/empty_armor_slot_helmet" },
@@ -265,15 +266,15 @@ export const BotInventoryUI = {
 
         if (!curItem) {
             const emptyForm = new ActionFormData()
-                .title(this.getBotName() + " - " + meta.label)
+                .title(AAIP_MENU_FLAG + this.getBotName() + " - " + meta.label)
                 .body(
                     "§7Slot ini kosong.\n§fDi tanganmu: "
                     + (handItem ? ("§e" + formatItemDisplayName(handItem) + " x" + handItem.amount) : "§8(Kosong)")
                 );
             if (handItem) {
-                emptyForm.button("§a[MASUKKAN] §fTaruh " + formatItemDisplayName(handItem) + " ke slot ini");
+                emptyForm.button("§a[MASUKKAN] §fTaruh " + formatItemDisplayName(handItem) + " ke slot ini", getItemTexturePath(handItem.typeId));
             }
-            emptyForm.button(tr("§7[<] §fKembali ke Grid Tas", "§7[<] §fBack to Inventory Grid"));
+            emptyForm.button(tr("§7[<] §fKembali ke Grid Tas", "§7[<] §fBack to Inventory Grid"), "textures/blocks/chest_front");
 
             emptyForm.show(player).then((r) => {
                 if (r.canceled || r.selection === undefined) return;
@@ -297,32 +298,32 @@ export const BotInventoryUI = {
 
         const actions = [];
         const form = new ActionFormData()
-            .title(this.getBotName() + " - " + itemName)
+            .title(AAIP_MENU_FLAG + this.getBotName() + " - " + itemName)
             .body(bodyLines.join("\n"));
 
-        form.button("§a[AMBIL SEMUA] §fPindahkan x" + curItem.amount + " ke tasmu");
+        form.button("§a[AMBIL SEMUA] §fPindahkan x" + curItem.amount + " ke tasmu", getItemTexturePath(curItem.typeId));
         actions.push("take_all");
 
         if (curItem.amount > 1) {
             const half = Math.max(1, Math.floor(curItem.amount / 2));
-            form.button("§b[AMBIL SEPARUH] §fAmbil x" + half + " ke tasmu");
+            form.button("§b[AMBIL SEPARUH] §fAmbil x" + half + " ke tasmu", "textures/items/emerald");
             actions.push("take_half");
         }
 
         if (handItem) {
-            form.button("§e[TUKAR] §fTukar dengan " + formatItemDisplayName(handItem) + " di tanganmu");
+            form.button("§e[TUKAR] §fTukar dengan " + formatItemDisplayName(handItem) + " di tanganmu", getItemTexturePath(handItem.typeId));
             actions.push("swap_hand");
         }
 
         if (meta.kind === "container" && meta.isHotbar) {
-            form.button("§d[PEGANG] §fPaksa bot memegang slot ini");
+            form.button("§d[PEGANG] §fPaksa bot memegang slot ini", "textures/items/diamond_sword");
             actions.push("select_hotbar");
         }
 
-        form.button("§c[DROP] §fJatuhkan item ini ke tanah");
+        form.button("§c[DROP] §fJatuhkan item ini ke tanah", "textures/ui/cancel");
         actions.push("drop_slot");
 
-        form.button(tr("§7[<] §fKembali ke Grid Tas", "§7[<] §fBack to Inventory Grid"));
+        form.button(tr("§7[<] §fKembali ke Grid Tas", "§7[<] §fBack to Inventory Grid"), "textures/blocks/chest_front");
         actions.push("back");
 
         form.show(player).then((r) => {

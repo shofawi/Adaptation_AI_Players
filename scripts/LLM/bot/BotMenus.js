@@ -6,6 +6,12 @@ import ConsoleManager from "LLM/ConsoleManager";
 import { isOnlineTransportAvailable } from "LLM/LLMTransport";
 import WarManager from "LLM/WarManager";
 
+const AAIP_MENU_FLAG = "§a§a§i§p§m§n§r";
+
+function createAAIPMenu(titleText) {
+    return new ActionFormData().title(AAIP_MENU_FLAG + titleText);
+}
+
 const STANCE_LABELS = {
     peace: "§aPEACE",
     steady: "§bSTEADY",
@@ -18,7 +24,7 @@ export const BotMenus = {
     openQuickMenu(player) {
         if (!player?.isValid) return;
         const online = this.isOnline();
-        const form = new ActionFormData().title("AAIP - " + this.getBotName());
+        const form = createAAIPMenu("AAIP - " + this.getBotName());
         if (!online) {
             form.body(
                 tr(
@@ -62,15 +68,15 @@ export const BotMenus = {
             "§7LLM: §b" + this.bridge.getActiveProviderLabel()
         );
 
-        form.button(tr("§b[CHAT] §fChat AI & Kontrol Cepat", "§b[CHAT] §fAI Chat & Quick Controls"));
-        form.button(tr("§6[TAS] §fLihat Inventory Bot (Grid 9x6)", "§6[INV] §fView Bot Inventory (9x6 Grid)"));
-        form.button(tr("§e[TEMPUR] §fMode Tempur (" + stanceKey.toUpperCase() + ") & Gear", "§e[COMBAT] §fCombat Mode (" + stanceKey.toUpperCase() + ") & Gear"));
-        form.button(tr("§d[BOTS] §fMulti-Bot (" + fleetOnline + "/" + fleetTotal + ") & Rename", "§d[BOTS] §fMulti-Bot (" + fleetOnline + "/" + fleetTotal + ") & Rename"));
-        form.button(tr("§4[WAR] §fFraksi (Team 1-10), Duel Bot & War", "§4[WAR] §fFactions (Team 1-10), Bot Duel & War"));
-        form.button(tr("§a[TUGAS] §fBodyguard, Mining, Logging & Hunt", "§a[TASKS] §fBodyguard, Mining, Logging & Hunt"));
-        form.button(tr("§6[AUTO] §fMilestone Rekursif & Siklus Chest", "§6[AUTO] §fAuto Milestone & Chest Loops"));
-        form.button(tr("§a[ZONA] §fZona Aman Rumah (" + this.safeZones.length + " Zona)", "§a[ZONE] §fSafe Zones (" + this.safeZones.length + " Zones)"));
-        form.button(tr("§7[SISTEM] §fBahasa, HUD, LLM, Verbose & Stick", "§7[SYSTEM] §fLanguage, HUD, LLM, Verbose & Stick"));
+        form.button(tr("§b[CHAT] §fChat AI & Kontrol Cepat", "§b[CHAT] §fAI Chat & Quick Controls"), "textures/items/book_writable");
+        form.button(tr("§6[TAS] §fLihat Inventory Bot (Grid 9x6)", "§6[INV] §fView Bot Inventory (9x6 Grid)"), "textures/blocks/chest_front");
+        form.button(tr("§e[TEMPUR] §fMode Tempur (" + stanceKey.toUpperCase() + ") & Gear", "§e[COMBAT] §fCombat Mode (" + stanceKey.toUpperCase() + ") & Gear"), "textures/items/diamond_sword");
+        form.button(tr("§d[BOTS] §fMulti-Bot (" + fleetOnline + "/" + fleetTotal + ") & Rename", "§d[BOTS] §fMulti-Bot (" + fleetOnline + "/" + fleetTotal + ") & Rename"), "textures/items/name_tag");
+        form.button(tr("§4[WAR] §fFraksi (Team 1-10), Duel Bot & War", "§4[WAR] §fFactions (Team 1-10), Bot Duel & War"), "textures/items/crossbow_standby");
+        form.button(tr("§a[TUGAS] §fBodyguard, Mining, Logging & Hunt", "§a[TASKS] §fBodyguard, Mining, Logging & Hunt"), "textures/items/diamond_pickaxe");
+        form.button(tr("§6[AUTO] §fMilestone Rekursif & Siklus Chest", "§6[AUTO] §fAuto Milestone & Chest Loops"), "textures/blocks/crafting_table_top");
+        form.button(tr("§a[ZONA] §fZona Aman Rumah (" + this.safeZones.length + " Zona)", "§a[ZONE] §fSafe Zones (" + this.safeZones.length + " Zones)"), "textures/items/compass_item");
+        form.button(tr("§7[SISTEM] §fBahasa, HUD, AI Lokal, Verbose & Console", "§7[SYSTEM] §fLanguage, HUD, Local AI, Verbose & Console"), "textures/items/redstone_dust");
 
         form.show(player).then((res) => {
             if (res.canceled || res.selection === undefined) return;
@@ -91,17 +97,16 @@ export const BotMenus = {
     openChatControlMenu(player) {
         if (!player?.isValid) return;
         const bName = this.getBotName();
-        const form = new ActionFormData()
-            .title("AAIP - " + bName)
+        const form = createAAIPMenu("AAIP - " + bName)
             .body(tr("§fKontrol cepat untuk §e", "§fQuick controls for §e") + bName + "\n" + tr("§7Tas: ", "§7Bag: ") + this.getInventorySummary())
-            .button(tr("§b[CHAT] §fChat dengan " + bName + " (§7", "§b[CHAT] §fChat with " + bName + " (§7") + this.bridge.getActiveProviderLabel() + "§f)")
-            .button(tr("§a[TP] §fTeleport " + bName + " (Pilih Target Player/Bot)", "§a[TP] §fTeleport " + bName + " (Pick Player/Bot)"))
-            .button(tr("§a[TP ALL] §fTeleport SEMUA Bot ke Target", "§a[TP ALL] §fTeleport ALL Bots to Target"))
-            .button(tr("§d[ALL] §fKontrol SEMUA Bot Sekaligus", "§d[ALL] §fControl ALL Bots at Once"))
-            .button(tr("§d[FIX] §fRefresh Visual " + bName + " (Anti Ghoib)", "§d[FIX] §fRefresh " + bName + " Visual (Fix Invisible)"))
-            .button(tr("§e[LOOT] §fAmbil Hasil Kerja " + bName, "§e[LOOT] §fCollect " + bName + " Loot"))
-            .button(tr("§c[OFF] §fDespawn " + bName, "§c[OFF] §fDespawn " + bName))
-            .button(tr("§7[<] §fKembali ke Menu Utama", "§7[<] §fBack to Main Menu"));
+            .button(tr("§b[CHAT] §fChat dengan " + bName + " (§7", "§b[CHAT] §fChat with " + bName + " (§7") + this.bridge.getActiveProviderLabel() + "§f)", "textures/items/book_writable")
+            .button(tr("§a[TP] §fTeleport " + bName + " (Pilih Target Player/Bot)", "§a[TP] §fTeleport " + bName + " (Pick Player/Bot)"), "textures/items/ender_pearl")
+            .button(tr("§a[TP ALL] §fTeleport SEMUA Bot ke Target", "§a[TP ALL] §fTeleport ALL Bots to Target"), "textures/items/ender_eye")
+            .button(tr("§d[ALL] §fKontrol SEMUA Bot Sekaligus", "§d[ALL] §fControl ALL Bots at Once"), "textures/items/aaip_console_device")
+            .button(tr("§d[FIX] §fRefresh Visual " + bName + " (Anti Ghoib)", "§d[FIX] §fRefresh " + bName + " Visual (Fix Invisible)"), "textures/items/clock")
+            .button(tr("§e[LOOT] §fAmbil Hasil Kerja " + bName, "§e[LOOT] §fCollect " + bName + " Loot"), "textures/blocks/chest_front")
+            .button(tr("§c[OFF] §fDespawn " + bName, "§c[OFF] §fDespawn " + bName), "textures/ui/cancel")
+            .button(tr("§7[<] §fKembali ke Menu Utama", "§7[<] §fBack to Main Menu"), "textures/items/arrow");
 
         form.show(player).then((res) => {
             if (res.canceled || res.selection === undefined) return;
@@ -140,8 +145,7 @@ export const BotMenus = {
             });
         }
 
-        const form = new ActionFormData()
-            .title(teleportAll ? "TP SEMUA Bot → Pilih Target" : ("TP " + this.getBotName() + " → Pilih Target"))
+        const form = createAAIPMenu(teleportAll ? "TP SEMUA Bot → Pilih Target" : ("TP " + this.getBotName() + " → Pilih Target"))
             .body(
                 teleportAll
                     ? "§fPilih player atau bot tujuan untuk memindahkan §eSEMUA bot online§f:"
@@ -171,8 +175,7 @@ export const BotMenus = {
         if (!player?.isValid || !this.fleet) return;
         const onCnt = this.fleet.getOnlineBots().length;
         const totCnt = this.fleet.getAllBots().length;
-        const form = new ActionFormData()
-            .title("Kontrol SEMUA Bot (" + onCnt + "/" + totCnt + ")")
+        const form = createAAIPMenu("Kontrol SEMUA Bot (" + onCnt + "/" + totCnt + ")")
             .body("§fAksi massal untuk seluruh armada bot sekaligus:")
             .button("§a[TP ALL] §fTeleport Semua Bot ke Player/Bot Pilihan")
             .button("§e[STANCE ALL] §fUbah Mode Tempur Semua Bot")
@@ -204,8 +207,7 @@ export const BotMenus = {
 
     openAllStancePickerMenu(player) {
         if (!player?.isValid || !this.fleet) return;
-        const form = new ActionFormData()
-            .title("Mode Tempur SEMUA Bot")
+        const form = createAAIPMenu("Mode Tempur SEMUA Bot")
             .body("§fPilih mode tempur untuk diterapkan ke §eSEMUA bot sekaligus§f:")
             .button("§a[PEACE] §fSemua Damai")
             .button("§b[STEADY] §fSemua Seimbang & Taktis")
@@ -225,8 +227,7 @@ export const BotMenus = {
         const stanceKey = this.combatStance || "steady";
         const stanceLbl = STANCE_LABELS[stanceKey] || "§bSTEADY";
 
-        const form = new ActionFormData()
-            .title(tr("AAIP - Mode & Gear Tempur", "AAIP - Combat Modes & Gear"))
+        const form = createAAIPMenu(tr("AAIP - Mode & Gear Tempur", "AAIP - Combat Modes & Gear"))
             .body(
                 tr(
                     "§fMode Aktif: " + stanceLbl + "\n§7AirCombat dan MountCombat dapat aktif bersamaan sesuai medan.",
@@ -281,8 +282,7 @@ export const BotMenus = {
         if (!player?.isValid) return;
         const cur = this.combatStance || "steady";
         const mark = (k) => (cur === k ? tr(" §a(AKTIF)", " §a(ACTIVE)") : "");
-        const form = new ActionFormData()
-            .title(tr("AAIP - Pilih 4 Mode Tempur", "AAIP - Choose Combat Stance"))
+        const form = createAAIPMenu(tr("AAIP - Pilih 4 Mode Tempur", "AAIP - Choose Combat Stance"))
             .body(
                 tr(
                     "§aPEACE§7: Damai, tidak serang duluan, hanya bela diri.\n§bSTEADY§7: Seimbang (default), semua sistem adaptif aktif normal.\n§eAGRESIF§7: Radar luas, cepat Rage, sapu mob jauh dari player.\n§cNIGHTMARE§7: Dreadnought Happy Ghast penuh, lindungi pemberi perintah & netral ke player lain kecuali diserang.",
@@ -307,8 +307,7 @@ export const BotMenus = {
 
     openTasksMenu(player) {
         if (!player?.isValid) return;
-        const form = new ActionFormData()
-            .title(tr("AAIP - Tugas & Mode Kerja", "AAIP - Tasks & Work Modes"))
+        const form = createAAIPMenu(tr("AAIP - Tugas & Mode Kerja", "AAIP - Tasks & Work Modes"))
             .body(tr("§fTugas sekarang: §e", "§fCurrent task: §e") + this.mode + "\n" + tr("§7Bodyguard permanen dan otomatis TP kembali jika mati.", "§7Bodyguard stays active and returns automatically after respawn."))
             .button(tr("§a[GUARD] §fBodyguard (Kawal & Lindungi Aku)", "§a[GUARD] §fBodyguard (Escort & Protect Me)"))
             .button(tr("§b[AFK] §fAFK Farm / Load Chunk di Sini", "§b[AFK] §fAFK Farm / Chunk Loader Here"))
@@ -334,8 +333,7 @@ export const BotMenus = {
 
     openAutoMenu(player) {
         if (!player?.isValid) return;
-        const form = new ActionFormData()
-            .title(tr("AAIP - Otomatisasi & Chest", "AAIP - Automation & Chests"))
+        const form = createAAIPMenu(tr("AAIP - Otomatisasi & Chest", "AAIP - Automation & Chests"))
             .body(
                 "§fMilestone: " + (this.milestoneLoop?.active ? ("§aON (#" + (this.milestoneLoop.cyclesDone || 0) + " -> " + this.milestoneLoop.zoneName + ")") : "§7OFF") + "\n" +
                 tr("§fSiklus Chest: ", "§fChest Haul Loop: ") + (this.haulConfig ? ("§aON (#" + this.haulConfig.cyclesDone + ")") : "§7OFF")
@@ -357,8 +355,7 @@ export const BotMenus = {
         const lang = getLang();
         const hudOn = !!this.hudSubscribers?.has?.(player.name);
         const lkOn = this.lootKeeperEnabled !== false;
-        const form = new ActionFormData()
-            .title(tr("AAIP - Sistem & Pengaturan", "AAIP - System & Settings"))
+        const form = createAAIPMenu(tr("AAIP - Sistem & Pengaturan", "AAIP - System & Settings"))
             .body(
                 "§fAddon: §bAdaptation AI Players (BDS)\n" +
                 tr("§fBahasa: ", "§fLanguage: ") + (lang === "en" ? "§aEnglish (EN)" : "§aIndonesia (ID)") + "\n" +
@@ -416,8 +413,7 @@ export const BotMenus = {
             return;
         }
         if (!isOnlineTransportAvailable()) {
-            const offlineForm = new ActionFormData()
-                .title(tr("AAIP - Mode AI Lokal (Offline)", "AAIP - Local AI Mode (Offline)"))
+            const offlineForm = createAAIPMenu(tr("AAIP - Mode AI Lokal (Offline)", "AAIP - Local AI Mode (Offline)"))
                 .body(
                     tr(
                         "§aStatus: Edisi Beta APIs Lokal (Tanpa API Key)\n\n§7Chat perintah lokal, Co-Op bantu mining/tebang kayu, dan otak survival mandiri bekerja otomatis tanpa internet.\n\n§fContoh chat langsung:\n§e- Ahmad ikut aku\n- Ahmad kawal aku\n- Ahmad mining diamond\n- Ahmad tebang kayu\n- Ahmad pulang\n- !cari obsidian\n- !all agresif",
@@ -432,8 +428,7 @@ export const BotMenus = {
             return;
         }
         const cfg = this.bridge.loadLLMConfig();
-        const form = new ActionFormData()
-            .title(tr("AAIP - Pengaturan LLM & API Key", "AAIP - LLM & API Key Settings"))
+        const form = createAAIPMenu(tr("AAIP - Pengaturan LLM & API Key", "AAIP - LLM & API Key Settings"))
             .body(
                 this.bridge.getProviderStatusLines() + "\n\n" +
                 tr(
@@ -528,8 +523,7 @@ export const BotMenus = {
 
     openTerminatorTargetMenu(player) {
         if (!player?.isValid) return;
-        const form = new ActionFormData()
-            .title("AAIP - Nightmare & Aksi Khusus")
+        const form = createAAIPMenu("AAIP - Nightmare & Aksi Khusus")
             .body(
                 "§fMode Nightmare: " + (this.destructiveModeEnabled ? "§c[ON]" : "§7[OFF]")
                 + " §7| §fSafe Player: " + (this.safePlayerMode ? "§a[ON]" : "§c[OFF]")
@@ -669,8 +663,7 @@ export const BotMenus = {
             ? this.safeZones.map((z, i) => (i + 1) + ". §e" + z.name + "§f: X:" + z.minX + ".." + z.maxX + " Z:" + z.minZ + ".." + z.maxZ).join("\n")
             : "§7Belum ada zona tersimpan.";
 
-        const form = new ActionFormData()
-            .title("AAIP - Zona Aman Rumah")
+        const form = createAAIPMenu("AAIP - Zona Aman Rumah")
             .body(
                 "§fPosisimu: §bX:" + Math.floor(l.x) + " Z:" + Math.floor(l.z) + "\n" +
                 "§fPojok 1 (Pos 1): " + (p1 ? ("§aX:" + p1.x + " Z:" + p1.z) : "§7belum ditandai") + "\n" +
@@ -746,8 +739,7 @@ export const BotMenus = {
             return;
         }
         const bLoc = this.bot?.location;
-        const form = new ActionFormData()
-            .title("AAIP - Terbang ke Zona Aman")
+        const form = createAAIPMenu("AAIP - Terbang ke Zona Aman")
             .body("§fPilih Zona Aman tujuan (" + this.getBotName() + " akan memanggil §dHappy Ghast §f& menunggumu ikut naik 10 detik):");
         for (const z of this.safeZones) {
             const cx = Math.floor((z.minX + z.maxX) / 2);
@@ -773,8 +765,7 @@ export const BotMenus = {
             player.sendMessage("§7[Zona Aman] Tidak ada zona untuk dihapus.");
             return;
         }
-        const form = new ActionFormData()
-            .title("AAIP - Hapus Zona Aman")
+        const form = createAAIPMenu("AAIP - Hapus Zona Aman")
             .body("§fPilih zona rumah yang ingin dihapus:");
         for (const z of this.safeZones) {
             form.button("§c[X] §f" + z.name + " §7(X:" + z.minX + ".." + z.maxX + ")");
@@ -806,7 +797,7 @@ export const BotMenus = {
             { label: "§b[ORE] §fMining Diamond (Y:-54)", mode: "mining_diamond" },
             { label: "§a[ORE] §fMining Emerald", mode: "mining_emerald" }
         ];
-        const form = new ActionFormData().title("AAIP - Mining Ore");
+        const form = createAAIPMenu("AAIP - Mining Ore");
         for (const o of ores) form.button(o.label);
         form.button("§7[<] §fKembali");
         form.show(player).then((res) => {
@@ -826,8 +817,7 @@ export const BotMenus = {
     openMultiBotMenu(player) {
         if (!player?.isValid || !this.fleet) return;
         const all = this.fleet.getAllBots();
-        const form = new ActionFormData()
-            .title("AAIP - Multi-Bot & Rename")
+        const form = createAAIPMenu("AAIP - Multi-Bot & Rename")
             .body(
                 "§fBot Aktif di Menu: §d" + this.getBotName() + " §7(" + this.botId + ")\n" +
                 "§fFraksi: " + WarManager.getTeamBadge(WarManager.getBotTeam(this.botId)) + "\n" +
@@ -893,7 +883,7 @@ export const BotMenus = {
     openSwitchBotMenu(player) {
         if (!player?.isValid || !this.fleet) return;
         const all = this.fleet.getAllBots();
-        const form = new ActionFormData().title("Pilih Bot Aktif").body("§fPilih bot yang ingin kamu kendalikan di Admin Tool:");
+        const form = createAAIPMenu("Pilih Bot Aktif").body("§fPilih bot yang ingin kamu kendalikan di Admin Tool:");
         for (const b of all) {
             const st = b.isOnline() ? "§aON" : "§cOFF";
             const badge = WarManager.getTeamBadge(WarManager.getBotTeam(b.botId));
@@ -918,7 +908,7 @@ export const BotMenus = {
             player.sendMessage("§7[Multi-Bot] Belum ada bot sekunder untuk dihapus.");
             return;
         }
-        const form = new ActionFormData().title("Hapus Bot Sekunder").body("§cPilih bot yang ingin dihapus permanen dari daftar:");
+        const form = createAAIPMenu("Hapus Bot Sekunder").body("§cPilih bot yang ingin dihapus permanen dari daftar:");
         for (const b of deletable) form.button("§c[X] §f" + b.getBotName() + " §7(" + b.botId + ")");
         form.button("§7[<] §fKembali");
         form.show(player).then((res) => {
@@ -937,8 +927,7 @@ export const BotMenus = {
         const myTeam = WarManager.getPlayerTeam(player.name);
         const botTeam = WarManager.getBotTeam(this.botId);
         const warState = WarManager.warActive ? "§4⚔ PERANG AKTIF!" : (WarManager.activeDuel ? "§e⚔ DUEL BOT AKTIF!" : "§aDamai");
-        const form = new ActionFormData()
-            .title("AAIP - Fraksi 1–10 & War")
+        const form = createAAIPMenu("AAIP - Fraksi 1–10 & War")
             .body(
                 "§fStatus: " + warState + "\n" +
                 "§fFraksimu: " + WarManager.getTeamBadge(myTeam) + "\n" +
@@ -974,8 +963,7 @@ export const BotMenus = {
 
     openTeamPickerMenu(player, kind, targetKey) {
         if (!player?.isValid) return;
-        const form = new ActionFormData()
-            .title("Pilih Fraksi (Team 0–10)")
+        const form = createAAIPMenu("Pilih Fraksi (Team 0–10)")
             .body("§fPilih Fraksi untuk §e" + (kind === "bot" ? this.getBotName() : targetKey) + "§f:");
         for (let t = 0; t <= 10; t++) {
             form.button(WarManager.getTeamBadge(t));

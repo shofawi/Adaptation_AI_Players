@@ -2,12 +2,14 @@ import { CommandPermissionLevel, ItemStack, PlayerPermissionLevel, system, world
 import RealBotManager from "LLM/RealBotManager";
 import { tr } from "LLM/bot/Lang";
 
-export const CONSOLE_STICK_NAME = "§e[AAIP Console]";
+export const CONSOLE_ITEM_ID = "aaip:console_device";
+export const CONSOLE_STICK_NAME = "§d§lAAIP Operator Console";
+const LEGACY_CONSOLE_NAME = "§e[AAIP Console]";
 const CONSOLE_STICK_LORE = [
-    "§7Adaptation AI Players (BDS)",
+    "§7Adaptation AI Players",
     "§fKhusus Operator (OP)",
     "§bJongkok + Klik Kanan §7untuk buka menu",
-    "§7Hilang? Ketik §e!consoleAAIP §7di chat"
+    "§7Anti-craft | Hilang? Ketik §e!consoleAAIP"
 ];
 
 class ConsoleManager {
@@ -141,18 +143,47 @@ class ConsoleManager {
     }
 
     static isConsoleStick(item) {
-        return !!(item && item.typeId === "minecraft:stick" && item.nameTag === CONSOLE_STICK_NAME);
+        if (!item) return false;
+        if (item.typeId === CONSOLE_ITEM_ID) return true;
+        if (item.typeId === "minecraft:recovery_compass" && item.nameTag === CONSOLE_STICK_NAME) return true;
+        if (item.typeId === "minecraft:stick" && (item.nameTag === LEGACY_CONSOLE_NAME || item.nameTag === CONSOLE_STICK_NAME)) return true;
+        return false;
     }
 
     static createConsoleStick() {
-        const stack = new ItemStack("minecraft:stick", 1);
+        let stack = null;
+        try {
+            stack = new ItemStack(CONSOLE_ITEM_ID, 1);
+        } catch {
+            // Fallback ke item non-craftable (tidak pernah minecraft:stick agar tidak ikut terpakai resep craft!)
+            stack = new ItemStack("minecraft:recovery_compass", 1);
+        }
         stack.nameTag = CONSOLE_STICK_NAME;
         try { stack.setLore(CONSOLE_STICK_LORE); } catch {}
         return stack;
     }
 
+    static upgradeLegacyConsoleSticks(player) {
+        try {
+            const c = player.getComponent("minecraft:inventory")?.container;
+            if (!c) return false;
+            let upgraded = false;
+            for (let i = 0; i < c.size; i++) {
+                const it = c.getItem(i);
+                if (it && it.typeId === "minecraft:stick" && (it.nameTag === LEGACY_CONSOLE_NAME || it.nameTag === CONSOLE_STICK_NAME)) {
+                    c.setItem(i, this.createConsoleStick());
+                    upgraded = true;
+                }
+            }
+            return upgraded;
+        } catch {
+            return false;
+        }
+    }
+
     static hasConsoleStick(player) {
         try {
+            this.upgradeLegacyConsoleSticks(player);
             const c = player.getComponent("minecraft:inventory")?.container;
             if (!c) return false;
             for (let i = 0; i < c.size; i++) {

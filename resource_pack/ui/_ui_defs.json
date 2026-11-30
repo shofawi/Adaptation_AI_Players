@@ -1,5 +1,6 @@
 {
   "ui_defs": [
-    "ui/aaip_chest_ui.json"
+    "ui/aaip_chest_ui.json",
+    "ui/aaip_menu_ui.json"
   ]
 }

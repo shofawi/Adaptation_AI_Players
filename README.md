@@ -49,7 +49,7 @@ Memori dunia (`!ingat`, `!pergi`, `!lupa`, `!memory`) mencatat POI buatan pemain
 ## Cara pasang
 
 ### Memakai file `.mcaddon` (disarankan untuk pemain)
-1. Unduh file `Adaptation_AI_Players_BetaAPIs_v1.2.0.mcaddon` dari halaman [Releases](https://github.com/shofawi/Adaptation_AI_Players/releases) atau dari repositori ini.
+1. Unduh file `Adaptation_AI_Players_BetaAPIs_v1.2.1.mcaddon` dari halaman [Releases](https://github.com/shofawi/Adaptation_AI_Players/releases) atau dari repositori ini.
 2. Buka file tersebut dengan Minecraft Bedrock (`1.26.1` atau lebih baru). Behavior Pack dan Resource Pack UI otomatis terpasang sekaligus.
 3. Pasang Behavior Pack `Adaptation AI Players (Beta APIs)` di pengaturan dunia (Resource Pack UI otomatis ikut aktif).
 4. Buka tab Experiments pada pengaturan dunia, lalu aktifkan `Beta APIs`.

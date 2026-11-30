@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "adaptation_ai_players_ui",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "aaip_console_device": {
+      "textures": "textures/items/aaip_console_device"
+    }
+  }
+}

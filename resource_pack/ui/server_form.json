@@ -21,7 +21,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#title_text - '§a§a§i§p§5§4§r') = #title_text)",
+              "source_property_name": "(((#title_text - '§a§a§i§p§5§4§r') = #title_text) and ((#title_text - '§a§a§i§p§m§n§r') = #title_text))",
               "target_property_name": "#visible"
             }
           ]
@@ -36,6 +36,20 @@
             {
               "binding_type": "view",
               "source_property_name": "(not ((#title_text - '§a§a§i§p§5§4§r') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "aaip_console_menu@aaip_menu_ui.console_menu_panel": {
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '§a§a§i§p§m§n§r') = #title_text))",
               "target_property_name": "#visible"
             }
           ]

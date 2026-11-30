@@ -4,6 +4,7 @@
  */
 
 const EXACT_TEXTURES = {
+    "aaip:console_device": "textures/items/aaip_console_device",
     // Weapons & tools whose texture names differ from their typeId
     "minecraft:wooden_sword": "textures/items/wood_sword",
     "minecraft:wooden_pickaxe": "textures/items/wood_pickaxe",

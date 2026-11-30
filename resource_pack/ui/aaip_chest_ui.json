@@ -7,47 +7,87 @@
     "layer": 2,
     "controls": [
       {
-        "bg@common.dialog_background_opaque": {
-          "size": [176, 138],
+        "frame": {
+          "type": "image",
+          "texture": "textures/ui/aaip_panel_bg",
+          "size": [182, 150],
           "layer": 1,
           "controls": [
             {
-              "close_btn@common.close_button": {
-                "anchor_from": "top_right",
-                "anchor_to": "top_right",
-                "$close_button_offset": [-4, 4],
-                "layer": 10
-              }
-            },
-            {
-              "header_title": {
-                "type": "label",
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "offset": [8, 7],
-                "size": [146, 10],
-                "color": "$title_text_color",
-                "text": "#clean_title",
-                "layer": 5,
-                "bindings": [
+              "header_bar": {
+                "type": "image",
+                "texture": "textures/ui/aaip_header_bg",
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "offset": [0, 3],
+                "size": ["100% - 6px", 22],
+                "layer": 2,
+                "controls": [
                   {
-                    "binding_name": "#title_text",
-                    "binding_type": "global"
+                    "header_icon": {
+                      "type": "image",
+                      "texture": "textures/items/aaip_console_device",
+                      "anchor_from": "left_middle",
+                      "anchor_to": "left_middle",
+                      "offset": [5, 0],
+                      "size": [14, 14],
+                      "layer": 4
+                    }
                   },
                   {
-                    "binding_type": "view",
-                    "source_property_name": "(#title_text - '§a§a§i§p§5§4§r')",
-                    "target_property_name": "#clean_title"
+                    "header_title": {
+                      "type": "label",
+                      "anchor_from": "left_middle",
+                      "anchor_to": "left_middle",
+                      "offset": [23, 0],
+                      "size": [132, 10],
+                      "color": [0.95, 0.94, 1.0],
+                      "shadow": true,
+                      "text": "#clean_title",
+                      "layer": 5,
+                      "bindings": [
+                        {
+                          "binding_name": "#title_text",
+                          "binding_type": "global"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#title_text - '§a§a§i§p§5§4§r')",
+                          "target_property_name": "#clean_title"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "close_btn@common.close_button": {
+                      "anchor_from": "right_middle",
+                      "anchor_to": "right_middle",
+                      "$close_button_offset": [-4, 0],
+                      "layer": 10
+                    }
                   }
                 ]
               }
             },
             {
-              "grid_holder": {
-                "type": "panel",
+              "sub_hint": {
+                "type": "label",
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
-                "offset": [7, 21],
+                "offset": [10, 27],
+                "size": [162, 8],
+                "font_scale_factor": 0.72,
+                "color": [0.68, 0.74, 0.92],
+                "text": "Equip / Aksi   |   Tas (27)   |   Hotbar (9)",
+                "layer": 4
+              }
+            },
+            {
+              "grid_holder": {
+                "type": "panel",
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "offset": [0, 36],
                 "size": [162, 108],
                 "layer": 2,
                 "controls": [
@@ -78,7 +118,7 @@
       {
         "cell_bg": {
           "type": "image",
-          "texture": "textures/ui/item_background",
+          "texture": "textures/ui/aaip_slot_bg",
           "size": [18, 18],
           "layer": 2
         }
@@ -198,9 +238,8 @@
             {
               "highlight": {
                 "type": "image",
-                "texture": "textures/ui/white_border",
+                "texture": "textures/ui/aaip_slot_hover",
                 "size": [18, 18],
-                "alpha": 0.45,
                 "layer": 6
               }
             },
@@ -217,9 +256,8 @@
             {
               "press_bg": {
                 "type": "image",
-                "texture": "textures/ui/white_border",
+                "texture": "textures/ui/aaip_slot_hover",
                 "size": [18, 18],
-                "alpha": 0.75,
                 "layer": 6
               }
             },
