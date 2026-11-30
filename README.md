@@ -57,5 +57,5 @@ Kamu juga bisa langsung mengetik perintah santai di chat dengan menyebut nama bo
 
 - Membutuhkan Minecraft Bedrock `1.26.1` ke atas dengan eksperimen `Beta APIs` aktif (Achievement otomatis nonaktif).
 - Tidak bisa dipakai di Minecraft Realms karena Realms tidak mengizinkan `@minecraft/server-gametest`.
-- Fitur chat AI online ke Groq atau Gemini hanya ada di edisi Bedrock Dedicated Server karena memakai `@minecraft/server-net`. Di edisi lokal ini, percakapan memakai parser perintah offline.
+- Fitur chat AI online hanya ada di edisi Bedrock Dedicated Server karena memakai `@minecraft/server-net`. Di edisi lokal ini, percakapan memakai parser perintah offline.
 - Untuk perangkat HP, sebaiknya aktifkan 2 sampai 3 bot saat perang tim agar frame rate tetap nyaman.
