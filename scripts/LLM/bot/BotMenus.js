@@ -63,9 +63,10 @@ export const BotMenus = {
         );
 
         form.button(tr("§b[CHAT] §fChat AI & Kontrol Cepat", "§b[CHAT] §fAI Chat & Quick Controls"));
+        form.button(tr("§6[TAS] §fLihat Inventory Bot (Grid 9x6)", "§6[INV] §fView Bot Inventory (9x6 Grid)"));
         form.button(tr("§e[TEMPUR] §fMode Tempur (" + stanceKey.toUpperCase() + ") & Gear", "§e[COMBAT] §fCombat Mode (" + stanceKey.toUpperCase() + ") & Gear"));
         form.button(tr("§d[BOTS] §fMulti-Bot (" + fleetOnline + "/" + fleetTotal + ") & Rename", "§d[BOTS] §fMulti-Bot (" + fleetOnline + "/" + fleetTotal + ") & Rename"));
-        form.button(tr("§4[WAR] §fFraksi (Team 1–10), Duel Bot & War", "§4[WAR] §fFactions (Team 1–10), Bot Duel & War"));
+        form.button(tr("§4[WAR] §fFraksi (Team 1-10), Duel Bot & War", "§4[WAR] §fFactions (Team 1-10), Bot Duel & War"));
         form.button(tr("§a[TUGAS] §fBodyguard, Mining, Logging & Hunt", "§a[TASKS] §fBodyguard, Mining, Logging & Hunt"));
         form.button(tr("§6[AUTO] §fMilestone Rekursif & Siklus Chest", "§6[AUTO] §fAuto Milestone & Chest Loops"));
         form.button(tr("§a[ZONA] §fZona Aman Rumah (" + this.safeZones.length + " Zona)", "§a[ZONE] §fSafe Zones (" + this.safeZones.length + " Zones)"));
@@ -75,13 +76,14 @@ export const BotMenus = {
             if (res.canceled || res.selection === undefined) return;
             switch (res.selection) {
                 case 0: this.openChatControlMenu(player); break;
-                case 1: this.openCombatMenu(player); break;
-                case 2: this.openMultiBotMenu(player); break;
-                case 3: this.openFactionWarMenu(player); break;
-                case 4: this.openTasksMenu(player); break;
-                case 5: this.openAutoMenu(player); break;
-                case 6: this.openSafeZoneMenu(player); break;
-                case 7: this.openSystemMenu(player); break;
+                case 1: this.openBotInventoryGrid(player); break;
+                case 2: this.openCombatMenu(player); break;
+                case 3: this.openMultiBotMenu(player); break;
+                case 4: this.openFactionWarMenu(player); break;
+                case 5: this.openTasksMenu(player); break;
+                case 6: this.openAutoMenu(player); break;
+                case 7: this.openSafeZoneMenu(player); break;
+                case 8: this.openSystemMenu(player); break;
             }
         }).catch(() => {});
     },

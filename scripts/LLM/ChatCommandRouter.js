@@ -190,6 +190,16 @@ export function tryHandleBangCommand(player, cleanMsg, lower, validActions) {
         player.sendMessage(RealBotManager.formatBotsListReport());
         return true;
     }
+    if (lower === "!inv" || lower === "!tas" || lower.startsWith("!inv ") || lower.startsWith("!tas ")) {
+        const q = cleanMsg.slice(4).trim();
+        const target = q ? RealBotManager.getBotByName(q) : RealBotManager.getBotForPlayer(player);
+        if (!target || !target.isOnline()) {
+            player.sendMessage("§e[Tas Bot] Bot tidak ditemukan atau sedang offline.");
+            return true;
+        }
+        target.openBotInventoryGrid(player);
+        return true;
+    }
     if (lower === "!tpall" || lower.startsWith("!tpall ")) {
         if (!requireOperator(player)) return true;
         const q = cleanMsg.slice(6).trim();

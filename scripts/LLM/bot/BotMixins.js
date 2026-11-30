@@ -27,6 +27,7 @@ import { DynamicItemFinder } from "LLM/bot/DynamicItemFinder";
 import { SkyRiderCombat } from "LLM/bot/SkyRiderCombat";
 import { AllyDroneManager } from "LLM/bot/AllyDroneManager";
 import { PlayerCompanion } from "LLM/bot/PlayerCompanion";
+import { BotInventoryUI } from "LLM/bot/BotInventoryUI";
 
 export const BOT_MIXINS = Object.freeze([
     InventoryAndCrafting,
@@ -47,7 +48,8 @@ export const BOT_MIXINS = Object.freeze([
     DynamicItemFinder,
     SkyRiderCombat,
     AllyDroneManager,
-    PlayerCompanion
+    PlayerCompanion,
+    BotInventoryUI
 ]);
 
 export function attachBotMixins(BotClass) {

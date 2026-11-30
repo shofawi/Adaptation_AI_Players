@@ -1,0 +1,232 @@
+{
+  "namespace": "aaip_chest_ui",
+
+  "bot_inventory_panel": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "layer": 2,
+    "controls": [
+      {
+        "bg@common.dialog_background_opaque": {
+          "size": [176, 138],
+          "layer": 1,
+          "controls": [
+            {
+              "close_btn@common.close_button": {
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "$close_button_offset": [-4, 4],
+                "layer": 10
+              }
+            },
+            {
+              "header_title": {
+                "type": "label",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [8, 7],
+                "size": [146, 10],
+                "color": "$title_text_color",
+                "text": "#clean_title",
+                "layer": 5,
+                "bindings": [
+                  {
+                    "binding_name": "#title_text",
+                    "binding_type": "global"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(#title_text - '§a§a§i§p§5§4§r')",
+                    "target_property_name": "#clean_title"
+                  }
+                ]
+              }
+            },
+            {
+              "grid_holder": {
+                "type": "panel",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [7, 21],
+                "size": [162, 108],
+                "layer": 2,
+                "controls": [
+                  {
+                    "slot_grid": {
+                      "type": "grid",
+                      "size": [162, 108],
+                      "grid_dimensions": [9, 6],
+                      "grid_item_template": "aaip_chest_ui.slot_cell",
+                      "collection_name": "form_buttons",
+                      "layer": 2
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "slot_cell": {
+    "type": "panel",
+    "size": [18, 18],
+    "layer": 2,
+    "controls": [
+      {
+        "cell_bg": {
+          "type": "image",
+          "texture": "textures/ui/item_background",
+          "size": [18, 18],
+          "layer": 2
+        }
+      },
+      {
+        "slot_button@aaip_chest_ui.slot_button": {}
+      },
+      {
+        "stack_count_label": {
+          "type": "label",
+          "anchor_from": "bottom_right",
+          "anchor_to": "bottom_right",
+          "offset": [-1, 0],
+          "size": [16, 8],
+          "text_alignment": "right",
+          "font_scale_factor": 0.78,
+          "shadow": true,
+          "color": [1.0, 1.0, 1.0],
+          "text": "#stack_count",
+          "layer": 9,
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "('%.2s' * #form_button_text)",
+              "target_property_name": "#stack_count"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((('%.2s' * #form_button_text) = '') or (('%.2s' * #form_button_text) = '  ')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "slot_icon": {
+    "type": "image",
+    "size": [16, 16],
+    "layer": 4,
+    "bindings": [
+      {
+        "binding_name": "#form_button_texture",
+        "binding_name_override": "#texture",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_texture_file_system",
+        "binding_name_override": "#texture_file_system",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  "slot_hover_tooltip@common.hover_text": {
+    "layer": 25,
+    "$hover_text_binding_name": "#slot_tooltip",
+    "bindings": [
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#form_button_text - ('%.2s' * #form_button_text))",
+        "target_property_name": "#slot_tooltip"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#form_button_text - ('%.2s' * #form_button_text)) = ''))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  "slot_button@common.button": {
+    "size": [18, 18],
+    "$pressed_button_name": "button.form_button_click",
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "default": {
+          "type": "panel",
+          "size": [18, 18],
+          "controls": [
+            { "icon@aaip_chest_ui.slot_icon": {} }
+          ]
+        }
+      },
+      {
+        "hover": {
+          "type": "panel",
+          "size": [18, 18],
+          "controls": [
+            {
+              "highlight": {
+                "type": "image",
+                "texture": "textures/ui/white_border",
+                "size": [18, 18],
+                "alpha": 0.45,
+                "layer": 6
+              }
+            },
+            { "icon@aaip_chest_ui.slot_icon": {} },
+            { "tooltip@aaip_chest_ui.slot_hover_tooltip": {} }
+          ]
+        }
+      },
+      {
+        "pressed": {
+          "type": "panel",
+          "size": [18, 18],
+          "controls": [
+            {
+              "press_bg": {
+                "type": "image",
+                "texture": "textures/ui/white_border",
+                "size": [18, 18],
+                "alpha": 0.75,
+                "layer": 6
+              }
+            },
+            { "icon@aaip_chest_ui.slot_icon": {} }
+          ]
+        }
+      }
+    ]
+  }
+}
