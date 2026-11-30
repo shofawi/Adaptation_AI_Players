@@ -9,26 +9,26 @@
     "description": "Multi-Bot SimulatedPlayer AI (up to 6 bots) with 9x6 Bot Inventory Grid UI, Co-Op Assist, 4 combat stances, Sky-Rider Happy Ghast, Mothership Ally Drones, 10-Faction Team War, and Spatial Memory. Enable Beta APIs.",
     "min_engine_version": [1, 26, 1],
     "uuid": "7f3c9b12-4a8e-4d51-9c2a-6e1b8f0d3b01",
-    "version": [1, 2, 1]
+    "version": [1, 2, 2]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "8a4d2c19-7b3f-4e62-8d1c-5f2a9e0b4c01",
-      "version": [1, 2, 1]
+      "version": [1, 2, 2]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "9b5e3d28-6c4a-4f73-9e2d-4a3b8f1c5d01",
       "entry": "scripts/Main.js",
-      "version": [1, 2, 1]
+      "version": [1, 2, 2]
     }
   ],
   "dependencies": [
     {
       "uuid": "5c2e9f14-8b1a-4d62-9f31-2a7c6e4b8d10",
-      "version": [1, 2, 1]
+      "version": [1, 2, 2]
     },
     {
       "module_name": "@minecraft/server",

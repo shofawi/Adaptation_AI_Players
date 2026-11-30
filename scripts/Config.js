@@ -5,7 +5,7 @@
 export const PACK_INFO = Object.freeze({
     name: "Adaptation AI Players",
     edition: "Beta APIs Local",
-    version: "1.2.1",
+    version: "1.2.2",
     defaultBotName: "Ahmad Raja Kegelapan"
 });
 

@@ -11,6 +11,7 @@ export const ChestManager = {
             world.setDynamicProperty("ahmad_no_break", !!this.noBreakMode);
             world.setDynamicProperty("ahmad_creeper_shield", !!this.creeperZoneShield);
             world.setDynamicProperty("ahmad_creeper_repair", !!this.creeperAutoRepair);
+            this.fleet?.syncSharedZonesFrom?.(this);
         } catch (err) {
             console.warn("[RealBotManager] saveSafeZones warn:", err?.message || err);
         }

@@ -451,6 +451,8 @@ class RealBotManager {
 
         const inst = new BotInstance({ id: botId, name: cleanName, team, stance, slotIndex: this.bots.size }, this.bridge, this);
         this.bots.set(botId, inst);
+        const primaryRef = this.getPrimaryBot();
+        if (primaryRef) this.syncSharedZonesFrom(primaryRef);
         if (team >= 1) WarManager.setBotTeam(botId, team, null);
         this.saveRoster();
 
@@ -482,6 +484,59 @@ class RealBotManager {
         }
         world.sendMessage("§a➕ [Multi-Bot] §fBot baru §d" + cleanName + " §7(" + botId + ") " + WarManager.getTeamBadge(team) + " §fberhasil ditambahkan!");
         return inst;
+    }
+
+    static syncSharedZonesFrom(sourceInst) {
+        if (!sourceInst || !this.bots) return;
+        const clonedZones = (sourceInst.safeZones || []).map((z) => ({ ...z }));
+        for (const inst of this.bots.values()) {
+            if (inst.botId === sourceInst.botId) continue;
+            inst.safeZones = clonedZones.map((z) => ({ ...z }));
+            inst.noBreakMode = !!sourceInst.noBreakMode;
+            inst.creeperZoneShield = !!sourceInst.creeperZoneShield;
+            inst.creeperAutoRepair = !!sourceInst.creeperAutoRepair;
+            if (!inst.homeLocation && sourceInst.homeLocation) {
+                inst.homeLocation = { ...sourceInst.homeLocation };
+            }
+        }
+    }
+
+    static sendAllBotsToSafeZone(zone, player = null, instantTp = false) {
+        if (!zone) return 0;
+        const online = this.getOnlineBots();
+        if (online.length === 0) {
+            player?.sendMessage("§e[Zona] Belum ada bot yang aktif.");
+            return 0;
+        }
+        const gx = Math.floor((zone.minX + zone.maxX) / 2);
+        const gz = Math.floor((zone.minZ + zone.maxZ) / 2);
+        const gy = typeof zone.y === "number" ? zone.y : 64;
+        const targetDim = world.getDimension((zone.dimId || "minecraft:overworld").replace("minecraft:", ""));
+        const selected = player ? this.getBotForPlayer(player) : this.getPrimaryBot();
+        let moved = 0;
+
+        online.forEach((inst, idx) => {
+            if (instantTp) {
+                try {
+                    const ang = (idx / Math.max(1, online.length)) * Math.PI * 2;
+                    const ox = idx === 0 ? 0 : Math.cos(ang) * 2.2;
+                    const oz = idx === 0 ? 0 : Math.sin(ang) * 2.2;
+                    inst.safeTeleport(targetDim, { x: gx + 0.5 + ox, y: gy + 1, z: gz + 0.5 + oz });
+                    inst.setMode("free", player, 0, "all", false, false);
+                    moved++;
+                } catch {}
+            } else {
+                const isEscort = selected && inst.botId === selected.botId;
+                if (inst.startGotoSafeZone(zone, isEscort ? player : null, isEscort)) moved++;
+            }
+        });
+
+        if (instantTp) {
+            world.sendMessage("§a[Zona] §f" + moved + " bot dipindahkan ke §e" + zone.name + " §7(X:" + gx + " Z:" + gz + ").");
+        } else {
+            world.sendMessage("§b[Zona] §f" + moved + " bot berangkat bersama ke §e" + zone.name + "§f.");
+        }
+        return moved;
     }
 
     static renameBot(botOrId, rawNewName, player = null) {

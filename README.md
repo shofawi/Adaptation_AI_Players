@@ -11,11 +11,16 @@ Edisi di repositori ini berjalan sepenuhnya offline tanpa `@minecraft/server-net
 
 ## Ringkasan fitur
 
-### Grid inventory bot 9x6 (`[TAS]` / `!inv`)
-Setiap bot punya tampilan inventory grid 9x6 seperti peti dan inventory player biasa (didukung Resource Pack UI ringan di `resource_pack/`). Buka lewat tombol `[TAS] Lihat Inventory Bot` di Console Stick atau ketik `!inv` (`!tas`) di chat:
+### Grid inventory bot 9x6 dan UI gelap
+Setiap bot punya tampilan inventory grid 9x6 seperti peti dan inventory player biasa, lengkap dengan tema gelap obsidian-ungu untuk seluruh menu Console. Item Operator Console kini memakai item custom `aaip:console_device` sehingga tidak pernah ikut terpakai saat crafting.
+
+Buka tas bot lewat tombol `Tas Bot (Grid 9x6)` di Console atau ketik `!inv` (`!tas`) di chat:
 - Baris atas menampilkan slot Helmet, Chestplate, Leggings, Boots, Offhand, tombol kirim item dari tanganmu, drop loot, dan kembali ke menu.
 - Baris tengah dan bawah menampilkan 27 slot tas utama serta 9 slot hotbar lengkap dengan ikon item, angka stack, durability, dan daftar enchantment.
 - Klik slot mana saja untuk mengambil semua atau separuh item ke tasmu, menukar dengan item di tanganmu, memasukkan item ke slot kosong, memaksa bot memegang slot hotbar, atau menjatuhkan item ke tanah.
+
+### Zona aman tersinkron dan terbang 1 klik
+Semua Zona Aman rumah tersinkron otomatis ke seluruh bot di dunia (termasuk bot baru yang baru kamu buat). Di menu `Zona & Terbang`, daftar lokasi tersimpan langsung tampil di bagian atas. Klik salah satu zona untuk langsung terbang bersama memakai Happy Ghast (bot otomatis menjemputmu dulu jika posisinya sedang jauh, tanpa perlu TP manual), mengirim semua bot terbang bersama, atau memindahkan seluruh armada ke zona itu.
 
 ### Armada multi-bot dan kontrol terpusat
 Dunia dimulai dengan satu bot bawaan bernama `Ahmad Raja Kegelapan`. Operator dapat menambah sampai 6 bot, mengganti nama, memilih bot aktif, serta mengatur seluruh armada sekaligus lewat menu `[BOTS]` dan `[ALL]`. Setiap bot menyimpan posisi, tas, armor, enchantment, offhand, titik home, dan fraksinya secara terpisah di database world.
@@ -49,7 +54,7 @@ Memori dunia (`!ingat`, `!pergi`, `!lupa`, `!memory`) mencatat POI buatan pemain
 ## Cara pasang
 
 ### Memakai file `.mcaddon` (disarankan untuk pemain)
-1. Unduh file `Adaptation_AI_Players_BetaAPIs_v1.2.1.mcaddon` dari halaman [Releases](https://github.com/shofawi/Adaptation_AI_Players/releases) atau dari repositori ini.
+1. Unduh file `Adaptation_AI_Players_BetaAPIs_v1.2.2.mcaddon` dari halaman [Releases](https://github.com/shofawi/Adaptation_AI_Players/releases) atau dari repositori ini.
 2. Buka file tersebut dengan Minecraft Bedrock (`1.26.1` atau lebih baru). Behavior Pack dan Resource Pack UI otomatis terpasang sekaligus.
 3. Pasang Behavior Pack `Adaptation AI Players (Beta APIs)` di pengaturan dunia (Resource Pack UI otomatis ikut aktif).
 4. Buka tab Experiments pada pengaturan dunia, lalu aktifkan `Beta APIs`.

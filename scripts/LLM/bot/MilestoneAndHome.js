@@ -53,12 +53,21 @@ export const MilestoneAndHome = {
         return true;
     },
 
-    // Fly or travel directly to a saved Safe Zone (cancels active haul/milestone loops so they do not override goto).
-    startGotoSafeZone(zone, player = null) {
+    // Fly or travel directly to a saved Safe Zone.
+    // When autoPickupPlayer is true and the bot is far from the player, the bot teleports next to the player first so Happy Ghast boarding works in one click.
+    startGotoSafeZone(zone, player = null, autoPickupPlayer = true) {
         if (!this.isOnline() || !zone) return false;
         const gx = Math.floor((zone.minX + zone.maxX) / 2);
         const gz = Math.floor((zone.minZ + zone.maxZ) / 2);
         const gy = typeof zone.y === "number" ? zone.y : 64;
+        if (autoPickupPlayer && player?.isValid) {
+            const sameDim = (player.dimension?.id || "minecraft:overworld") === (this.bot.dimension?.id || "minecraft:overworld");
+            const playerDistToZone = Math.hypot(player.location.x - gx, player.location.z - gz);
+            const botDistToPlayer = sameDim ? dist3(this.bot.location, player.location) : Infinity;
+            if (playerDistToZone > 24 && botDistToPlayer > 20) {
+                this.teleportToPlayer(player);
+            }
+        }
         this.haulConfig = null;
         if (this.milestoneLoop?.active) {
             this.milestoneLoop = null;
@@ -81,7 +90,7 @@ export const MilestoneAndHome = {
         this.idleTicks = 0;
         this.lastMovePos = { x: this.bot.location.x, y: this.bot.location.y, z: this.bot.location.z };
         const d = Math.round(Math.hypot(this.bot.location.x - gx, this.bot.location.z - gz));
-        this.sendFeedback("§b[Zona Aman] §5" + this.getBotName() + " §fberangkat menuju Zona §e" + (zone.name || "Zona Aman") + " §7(X:" + gx + " Z:" + gz + ", ~" + d + " blok)!", player);
+        this.sendFeedback("§b[Zona] §5" + this.getBotName() + " §fberangkat ke §e" + (zone.name || "Zona Aman") + " §7(X:" + gx + " Z:" + gz + ", ~" + d + " blok).", player);
         return true;
     },
 
