@@ -1,11 +1,10 @@
 /**
- * Central configuration for Adaptation AI Players (AAIP).
- * Change pack edition flags, fleet limits, dynamic property keys, or loop intervals here.
+ * Central configuration for Adaptation AI Players (Beta APIs Local Edition).
  */
 
 export const PACK_INFO = Object.freeze({
     name: "Adaptation AI Players",
-    edition: "BDS Standalone",
+    edition: "Beta APIs Local",
     version: "1.1.0",
     defaultBotName: "Ahmad Raja Kegelapan"
 });

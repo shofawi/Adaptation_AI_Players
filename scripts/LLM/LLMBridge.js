@@ -4,7 +4,7 @@ import { STORAGE_KEYS } from "Config";
 import V3 from "Helpers/Vectors/V3";
 import AutonomousBrain from "LLM/AutonomousBrain";
 import { handleScriptEvent, tryHandleBangCommand } from "LLM/ChatCommandRouter";
-import { isOnlineTransportAvailable, requestProviderCompletion } from "LLM/LLMTransport";
+import { isOnlineTransportAvailable, parseOfflineIntent, requestProviderCompletion } from "LLM/LLMTransport";
 import LivingSMP from "LLM/LivingSMP";
 import QoLManager from "LLM/QoLManager";
 import RealBotManager from "LLM/RealBotManager";
@@ -757,7 +757,9 @@ class LLMBridge {
                 "Status aslimu: HP=" + hp + "/20, lokasi=X:" + Math.floor(loc.x) + " Y:" + Math.floor(loc.y) + " Z:" + Math.floor(loc.z) + ", mode=" + inst.mode + ", fraksi=" + WarManager.getTeamName(WarManager.getBotTeam(inst.botId)) + ", isi tas=" + inv + ". | Penglihatan sekitar: " + inst.getEnvironmentPerception() + " | Memori lokasi dunia: " + inst.getSpatialMemorySummary(8),
                 "Gaya bicaramu agak dramatis dan keren seperti Raja Kegelapan tapi tetap kocak, setia, dan membantu teman mabar!"
             );
-            const parsed = await this.callGroq(sys, past, player.name + ": " + cleanMsg);
+            const parsed = isOnlineTransportAvailable()
+                ? await this.callGroq(sys, past, player.name + ": " + cleanMsg)
+                : { ...parseOfflineIntent(cleanMsg, botName), plan: [], intent: "command", offline: true };
 
             past.push({ role: "user", content: player.name + ": " + cleanMsg });
             past.push({ role: "assistant", content: parsed.reply || "Siap!" });
