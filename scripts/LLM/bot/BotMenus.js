@@ -3,6 +3,7 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 import { getLang, tr } from "LLM/bot/Lang";
 import ConsoleManager from "LLM/ConsoleManager";
+import { isOnlineTransportAvailable } from "LLM/LLMTransport";
 import WarManager from "LLM/WarManager";
 
 const STANCE_LABELS = {
@@ -410,6 +411,22 @@ export const BotMenus = {
         if (!player?.isValid) return;
         if (!ConsoleManager.isOperator(player)) {
             player.sendMessage(tr("§c[AAIP] Hanya Operator (OP) yang boleh mengubah API Key LLM.", "§c[AAIP] Only Operators (OP) can edit LLM API keys."));
+            return;
+        }
+        if (!isOnlineTransportAvailable()) {
+            const offlineForm = new ActionFormData()
+                .title(tr("AAIP - Mode AI Lokal (Offline)", "AAIP - Local AI Mode (Offline)"))
+                .body(
+                    tr(
+                        "§aStatus: Edisi Beta APIs Lokal (Tanpa API Key)\n\n§7Chat perintah lokal, Co-Op bantu mining/tebang kayu, dan otak survival mandiri bekerja otomatis tanpa internet.\n\n§fContoh chat langsung:\n§e- Ahmad ikut aku\n- Ahmad kawal aku\n- Ahmad mining diamond\n- Ahmad tebang kayu\n- Ahmad pulang\n- !cari obsidian\n- !all agresif",
+                        "§aStatus: Beta APIs Local Edition (No API Key)\n\n§7Local chat commands, Co-Op mining/logging assist, and the offline survival brain run automatically without internet.\n\n§fChat examples:\n§e- Ahmad follow me\n- Ahmad guard me\n- Ahmad mine diamond\n- Ahmad chop wood\n- Ahmad go home\n- !cari obsidian\n- !all agresif"
+                    )
+                )
+                .button(tr("§7[<] §fKembali", "§7[<] §fBack"));
+            offlineForm.show(player).then(() => {
+                if (this.isOnline()) this.openSystemMenu(player);
+                else this.openQuickMenu(player);
+            }).catch(() => {});
             return;
         }
         const cfg = this.bridge.loadLLMConfig();

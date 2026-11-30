@@ -48,7 +48,12 @@ export const GroundCombat = {
             return;
         }
 
-        // Jaga jarak ideal di belakang player (~4 blok) agar tidak menghalangi saat Bereake mining!
+        // CO-OP WORK ASSIST (Bodyguard): saat aman (0 ancaman prioritas) & player sedang tebang kayu/tambang ore di dekat bot -> bantu kerja!
+        if (!this.guardPriorityThreat && !playerRiding && !p.isGliding && d <= 15.0 && this.tryCoopAssistWork?.(dim, bLoc, p)) {
+            return;
+        }
+
+        // Jaga jarak ideal di belakang player (~4 blok) agar tidak menghalangi saat mining!
         if (d > 5.2) {
             if (Main.currentTick - this.lastFollowNavTick >= 16) {
                 this.lastFollowNavTick = Main.currentTick;

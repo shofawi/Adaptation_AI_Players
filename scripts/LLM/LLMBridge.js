@@ -80,9 +80,12 @@ class LLMBridge {
         this.initialized = true;
         this.busyEntities = new Set();
         this.providerCooldownUntil = new Map();
+        this.recentChatHandled = new Map();
         this.llmConfig = this.loadLLMConfig();
         const initProviders = this.getConfiguredProviders();
-        this.activeProviderLabel = initProviders.length > 0 ? initProviders[0].label : "Offline (API Key kosong)";
+        this.activeProviderLabel = !isOnlineTransportAvailable()
+            ? "Offline (Beta APIs Local)"
+            : (initProviders.length > 0 ? initProviders[0].label : "Offline (API Key kosong)");
 
         QoLManager.init();
         LivingSMP.init(this);
@@ -92,6 +95,31 @@ class LLMBridge {
         system.afterEvents.scriptEventReceive.subscribe((ev) => {
             handleScriptEvent(ev, this);
         });
+
+        // Tangkap chat pemain langsung (wajib untuk Singleplayer / LAN Beta APIs dan juga bekerja di BDS)
+        if (world.beforeEvents?.chatSend) {
+            world.beforeEvents.chatSend.subscribe((ev) => {
+                try {
+                    const sender = ev.sender;
+                    if (!sender?.isValid) return;
+                    if (RealBotManager.isBotEntity(sender) || RealBotManager.isBotPlayerName(sender.name)) return;
+                    const rawMsg = String(ev.message || "").trim();
+                    if (!rawMsg) return;
+                    const low = rawMsg.toLowerCase();
+                    // !consoleAAIP sudah ditangani secara khusus oleh ConsoleManager
+                    if (low === "!consoleaaip") return;
+                    if (rawMsg.startsWith("!")) {
+                        ev.cancel = true;
+                    }
+                    const senderName = sender.name;
+                    system.run(() => {
+                        this.handleIncomingChatEvent(senderName, rawMsg);
+                    });
+                } catch (err) {
+                    console.warn("[LLMBridge] chatSend hook warn:", err?.message || err);
+                }
+            });
+        }
         console.warn("[LLMBridge] Ready (Dynamic API Config | Active=" + this.activeProviderLabel + ")");
     }
 
@@ -325,6 +353,13 @@ class LLMBridge {
     static handleIncomingChatEvent(playerName, message) {
         const cleanMsg = String(message || "").trim();
         if (!cleanMsg || !playerName) return;
+        // Dedup 15 tick agar tidak diproses 2x jika server memakai chatSend sekaligus scriptevent llm:chat
+        const dedupKey = playerName + "|" + cleanMsg;
+        const nowTick = globalThis.Main?.currentTick || 0;
+        const prevTick = this.recentChatHandled?.get(dedupKey) || 0;
+        if (nowTick - prevTick < 15) return;
+        this.recentChatHandled?.set(dedupKey, nowTick);
+        if (this.recentChatHandled && this.recentChatHandled.size > 40) this.recentChatHandled.clear();
         const player = world.getAllPlayers().find((p) => p.isValid && p.name === playerName);
         if (!player) return;
 
@@ -907,6 +942,9 @@ class LLMBridge {
                 }
                 if (parsed.reply) {
                     world.sendMessage("§5<" + botName + ">§r " + parsed.reply + tag);
+                }
+                if (parsed.stance && typeof inst.setCombatStance === "function") {
+                    inst.setCombatStance(parsed.stance, player);
                 }
                 if (hasPlan) inst.setPlan(parsed.plan, player, true);
                 else if (parsed.action !== "chat") inst.setMode(parsed.action, player, parsed.duration, parsed.item, false, true);

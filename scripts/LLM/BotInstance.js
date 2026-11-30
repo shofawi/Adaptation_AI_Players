@@ -30,6 +30,10 @@ class BotInstance {
         this.skyRiderGhastActive = false;
         this.skyRiderMaceDiveActive = false;
         this.skyRiderGhast = null;
+        this.coopWorkHint = null;
+        this.coopDigStreak = 0;
+        this.lastCoopDigTick = 0;
+        this.lastCoopNotifyTick = 0;
         this.initFailsafeSystem();
         this.initSpatialMemory();
         this.initAllyDroneSystem();
@@ -2173,6 +2177,10 @@ class BotInstance {
             if (!p.isGliding && (d >= 24 || (pRiding && d >= 6.5)) && this.startTravelHorseTo(dim, bLoc, p.location.x, p.location.z, p.name, p)) {
                 return;
             }
+            // CO-OP WORK ASSIST (Follow): saat player menebang kayu, menambang ore, panen, atau menggali di dekat bot -> ikut membantu otomatis!
+            if (!pRiding && !p.isGliding && d <= 16.5 && this.tryCoopAssistWork(dim, bLoc, p)) {
+                return;
+            }
             if (d > 4.0) {
                 // Jika player jauh di atas (>3 blok) dan ada air terjun dekat -> masuk ke air terjun untuk berenang naik!
                 if (p.location.y - bLoc.y >= 3.0) {
@@ -2239,7 +2247,7 @@ class BotInstance {
                     this.deepMiningActive = false;
                     if (Main.currentTick - this.lastPrereqAnnounceTick > 400) {
                         this.lastPrereqAnnounceTick = Main.currentTick;
-                        this.notify("§7[Ahmad] Belum punya Pickaxe → cari kayu dulu buat bikin §eWooden Pickaxe§7!");
+                        this.notify("§7[" + this.getBotName() + "] Belum punya Pickaxe -> cari kayu dulu buat bikin §eWooden Pickaxe§7!");
                     }
                     const okWood = this.workOnBlock(dim, (id) => LOG_TYPES.has(id), ["netherite_axe", "diamond_axe", "iron_axe", "stone_axe", "wooden_axe"], 18, true, [...LOG_TYPES]);
                     if (!okWood) this.roamExplore(bLoc, false);
@@ -2248,7 +2256,7 @@ class BotInstance {
                 if (reqTier >= 2 && curTier < 2) {
                     if (Main.currentTick - this.lastPrereqAnnounceTick > 400) {
                         this.lastPrereqAnnounceTick = Main.currentTick;
-                        this.notify("§7[Ahmad] Butuh §eStone Pickaxe §7untuk " + this.mode + " → turun cari lapisan batu dulu pakai Wooden Pickaxe!");
+                        this.notify("§7[" + this.getBotName() + "] Butuh §eStone Pickaxe §7untuk " + this.mode + " -> turun cari lapisan batu dulu pakai Wooden Pickaxe!");
                     }
                     const stoneSet = new Set(ORE_TARGETS.mining_stone);
                     const okStone = this.workOnBlock(dim, (id) => stoneSet.has(id), ["netherite_pickaxe", "diamond_pickaxe", "iron_pickaxe", "stone_pickaxe", "wooden_pickaxe"], 17, false, ORE_TARGETS.mining_stone);
@@ -2261,7 +2269,7 @@ class BotInstance {
                 if (reqTier >= 3 && curTier < 3) {
                     if (Main.currentTick - this.lastPrereqAnnounceTick > 400) {
                         this.lastPrereqAnnounceTick = Main.currentTick;
-                        this.notify("§7[Ahmad] Butuh §eIron Pickaxe §7untuk " + this.mode + " → cari Iron & Coal dulu!");
+                        this.notify("§7[" + this.getBotName() + "] Butuh §eIron Pickaxe §7untuk " + this.mode + " -> cari Iron & Coal dulu!");
                     }
                     const needCoal = this.countItems((id) => id === "minecraft:coal" || id === "minecraft:charcoal") < 1;
                     const subMode = needCoal ? "mining_coal" : "mining_iron";
@@ -2432,6 +2440,171 @@ class BotInstance {
         if (!this.workOnBlock(dim, (id) => LOG_TYPES.has(id), ["netherite_axe", "diamond_axe", "iron_axe", "stone_axe", "wooden_axe"], 16, true, [...LOG_TYPES])) {
             this.roamExplore(bLoc, false);
         }
+    }
+
+    // =========================================================================
+    // CO-OP SMART ASSIST (Follow & Bodyguard): bantu player menebang kayu, menambang ore, panen, atau menggali!
+    // =========================================================================
+    recordCoopWorkHint(typeId, loc, dimId) {
+        if (!typeId || !loc) return;
+        const now = Main.currentTick;
+        const low = typeId.toLowerCase();
+        const isLog = LOG_TYPES.has(typeId);
+        const isOre = low.includes("_ore") || low === "minecraft:ancient_debris"
+            || low === "minecraft:raw_iron_block" || low === "minecraft:raw_copper_block" || low === "minecraft:raw_gold_block";
+        const isCrop = low === "minecraft:wheat" || low === "minecraft:carrots" || low === "minecraft:potatoes"
+            || low === "minecraft:beetroot" || low === "minecraft:melon_block" || low === "minecraft:pumpkin" || low === "minecraft:reeds";
+        const isDigBulk = low === "minecraft:stone" || low === "minecraft:deepslate" || low === "minecraft:cobblestone"
+            || low === "minecraft:granite" || low === "minecraft:diorite" || low === "minecraft:andesite"
+            || low === "minecraft:tuff" || low === "minecraft:netherrack" || low === "minecraft:dirt"
+            || low === "minecraft:grass_block" || low === "minecraft:sand" || low === "minecraft:gravel" || low === "minecraft:clay";
+
+        if (isLog) {
+            this.coopWorkHint = { kind: "logging", typeId, loc: { x: loc.x, y: loc.y, z: loc.z }, dimId, untilTick: now + 340 };
+            return;
+        }
+        if (isOre) {
+            this.coopWorkHint = { kind: "ore", typeId, loc: { x: loc.x, y: loc.y, z: loc.z }, dimId, untilTick: now + 340 };
+            return;
+        }
+        if (isCrop) {
+            this.coopWorkHint = { kind: "crop", typeId, loc: { x: loc.x, y: loc.y, z: loc.z }, dimId, untilTick: now + 260 };
+            return;
+        }
+        if (isDigBulk && !this.isPosInSafeZoneOnly(loc, dimId)) {
+            if (now - (this.lastCoopDigTick || 0) <= 90) {
+                this.coopDigStreak = (this.coopDigStreak || 0) + 1;
+            } else {
+                this.coopDigStreak = 1;
+            }
+            this.lastCoopDigTick = now;
+            if (this.coopDigStreak >= 2) {
+                this.coopWorkHint = { kind: "dig", typeId, loc: { x: loc.x, y: loc.y, z: loc.z }, dimId, untilTick: now + 220 };
+            }
+        }
+    }
+
+    tryCoopAssistWork(dim, bLoc, p) {
+        if (!p?.isValid) return false;
+        if (this.isAirCombatActive?.() || this.cavalryActive || this.travelGhastActive) return false;
+        const now = Main.currentTick;
+        let hint = this.coopWorkHint;
+        if (hint && (now > hint.untilTick || hint.dimId !== dim.id)) {
+            this.coopWorkHint = null;
+            hint = null;
+        }
+
+        // Deteksi pasif dari tool yang dipegang player (jika mode follow & di luar Zona Aman & jarak dekat <= 9m)
+        if (!hint && this.mode === "follow" && dist3(bLoc, p.location) <= 9.5 && !this.isPosInSafeZoneOnly(p.location, dim.id)) {
+            try {
+                const eq = p.getComponent("minecraft:equippable");
+                const handId = (eq?.getEquipment(EquipmentSlot.Mainhand)?.typeId || "").toLowerCase();
+                if (handId.endsWith("_axe")) {
+                    hint = { kind: "logging", typeId: "", loc: p.location, dimId: dim.id, untilTick: now + 60, passive: true };
+                } else if (handId.endsWith("_pickaxe")) {
+                    hint = { kind: "ore", typeId: "", loc: p.location, dimId: dim.id, untilTick: now + 60, passive: true };
+                }
+            } catch {}
+        }
+        if (!hint) return false;
+
+        // Jaga jarak dari player: jangan pernah jauh-jauh dari lokasi player (> 15m)
+        if (dist3(bLoc, p.location) > 15.5) return false;
+
+        const announceCoop = (label) => {
+            if (!hint.passive && now - (this.lastCoopNotifyTick || 0) >= 500) {
+                this.lastCoopNotifyTick = now;
+                this.notify("§a[Co-Op] §5" + this.getBotName() + " §fikut bantu " + label + " bersamamu!");
+            }
+        };
+
+        if (hint.kind === "logging") {
+            const logArr = [...LOG_TYPES];
+            const ok = this.workOnBlock(
+                dim,
+                (id) => LOG_TYPES.has(id),
+                ["netherite_axe", "diamond_axe", "iron_axe", "stone_axe", "wooden_axe"],
+                hint.passive ? 7 : 10,
+                true,
+                logArr
+            );
+            if (ok) {
+                this.lastActionLabel = "coop_logging";
+                announceCoop("tebang kayu");
+                return true;
+            }
+            return false;
+        }
+
+        if (hint.kind === "ore") {
+            const allOreIds = [
+                ...ORE_TARGETS.mining_coal,
+                ...ORE_TARGETS.mining_copper,
+                ...ORE_TARGETS.mining_iron,
+                ...ORE_TARGETS.mining_gold,
+                ...ORE_TARGETS.mining_diamond,
+                ...ORE_TARGETS.mining_redstone,
+                ...ORE_TARGETS.mining_lapis,
+                ...ORE_TARGETS.mining_emerald,
+                "minecraft:nether_quartz_ore",
+                "minecraft:nether_gold_ore",
+                "minecraft:ancient_debris"
+            ];
+            if (hint.typeId && !allOreIds.includes(hint.typeId)) allOreIds.push(hint.typeId);
+            const oreSet = new Set(allOreIds);
+            const ok = this.workOnBlock(
+                dim,
+                (id) => oreSet.has(id) || id.includes("_ore"),
+                ["netherite_pickaxe", "diamond_pickaxe", "iron_pickaxe", "stone_pickaxe", "wooden_pickaxe"],
+                hint.passive ? 7 : 10,
+                false,
+                allOreIds
+            );
+            if (ok) {
+                this.lastActionLabel = "coop_mining";
+                announceCoop("tambang ore");
+                return true;
+            }
+            return false;
+        }
+
+        if (hint.kind === "crop" && hint.typeId) {
+            const ok = this.workOnBlock(
+                dim,
+                (id) => id === hint.typeId,
+                ["netherite_hoe", "diamond_hoe", "iron_hoe"],
+                8,
+                false,
+                [hint.typeId]
+            );
+            if (ok) {
+                this.lastActionLabel = "coop_farm";
+                announceCoop("panen");
+                return true;
+            }
+            return false;
+        }
+
+        if (hint.kind === "dig" && hint.typeId && !this.isPosInSafeZoneOnly(bLoc, dim.id)) {
+            const isShovelBlock = /dirt|grass|sand|gravel|clay/.test(hint.typeId);
+            const tools = isShovelBlock
+                ? ["netherite_shovel", "diamond_shovel", "iron_shovel", "stone_shovel", "wooden_shovel"]
+                : ["netherite_pickaxe", "diamond_pickaxe", "iron_pickaxe", "stone_pickaxe", "wooden_pickaxe"];
+            const ok = this.workOnBlock(
+                dim,
+                (id) => id === hint.typeId,
+                tools,
+                6,
+                false,
+                [hint.typeId]
+            );
+            if (ok) {
+                this.lastActionLabel = "coop_dig";
+                announceCoop("menggali");
+                return true;
+            }
+        }
+        return false;
     }
 }
 

@@ -236,6 +236,31 @@ class RealBotManager {
             } catch {}
         });
 
+        // 12b. Co-Op Smart Assist: saat player menambang ore / menebang kayu / menggali -> bot dalam mode follow / bodyguard ikut membantu!
+        if (world.afterEvents?.playerBreakBlock) {
+            world.afterEvents.playerBreakBlock.subscribe((ev) => {
+                try {
+                    const p = ev.player;
+                    if (!p?.isValid || this.isBotEntity(p) || this.isBotPlayerName(p.name)) return;
+                    const brokenId = ev.brokenBlockPermutation?.type?.id || "";
+                    const loc = ev.block?.location;
+                    const dimId = ev.dimension?.id || p.dimension?.id || "minecraft:overworld";
+                    if (!brokenId || !loc) return;
+                    for (const inst of this.bots.values()) {
+                        if (!inst.isOnline()) continue;
+                        if (inst.mode !== "follow" && inst.mode !== "bodyguard") continue;
+                        if (inst.targetPlayer?.id !== p.id) continue;
+                        const bDim = inst.bot?.dimension?.id || "minecraft:overworld";
+                        if (bDim !== dimId) continue;
+                        const bLoc = inst.bot.location;
+                        if (Math.hypot(bLoc.x - loc.x, bLoc.z - loc.z) <= 22) {
+                            inst.recordCoopWorkHint(brokenId, loc, dimId);
+                        }
+                    }
+                } catch {}
+            });
+        }
+
         // 13. Anti-Ghoib BDS 1.26: saat player manusia join, resync staggered semua bot yang online!
         world.afterEvents.playerSpawn.subscribe((ev) => {
             try {
