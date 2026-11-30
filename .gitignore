@@ -1,0 +1,9 @@
+# Kunci server, API key, dan file lokal
+*.pem
+*.key
+.env
+*.log
+*.mcpack
+*.mcaddon
+.DS_Store
+Thumbs.db

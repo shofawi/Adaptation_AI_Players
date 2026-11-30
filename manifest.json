@@ -1,0 +1,46 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "authors": ["Bereake", "AAIP Team"],
+    "product_type": "addon"
+  },
+  "header": {
+    "name": "Adaptation AI Players",
+    "description": "Standalone Multi-Bot SimulatedPlayer AI (BDS Edition) with 4 combat stances, Sky-Rider Happy Ghast, Mothership Ally Drones, 10-Faction Team War, Spatial Memory, and Operator Console.",
+    "min_engine_version": [1, 26, 1],
+    "uuid": "7f3c9b12-4a8e-4d51-9c2a-6e1b8f0d3a45",
+    "version": [1, 0, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "8a4d2c19-7b3f-4e62-8d1c-5f2a9e0b4c56",
+      "version": [1, 0, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "9b5e3d28-6c4a-4f73-9e2d-4a3b8f1c5d67",
+      "entry": "scripts/Main.js",
+      "version": [1, 0, 0]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-net",
+      "version": "1.0.0-beta"
+    },
+    {
+      "module_name": "@minecraft/server-gametest",
+      "version": "1.0.0-beta"
+    }
+  ]
+}
